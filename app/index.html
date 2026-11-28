@@ -26,7 +26,7 @@ input,select,textarea{background:var(--p2);border:1px solid var(--ln);border-rad
 .auth{max-width:440px;margin:9vh auto;padding:0 18px}.auth .card{padding:26px}.auth input,.auth .btn{width:100%;margin:6px 0}.auth .tabs{display:flex;gap:8px;margin-bottom:14px}.auth .tabs button{flex:1;margin:0}
 pre{background:#0a0a0b;border:1px solid var(--ln);border-radius:8px;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:var(--a2)}
 .bars{display:flex;align-items:flex-end;gap:6px;height:90px}.bars div{flex:1;background:var(--a);opacity:.85;border-radius:3px 3px 0 0;min-height:2px;position:relative}.bars span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--mu)}
-.note{color:var(--mu);font-size:12px}.err{color:var(--bad)}.okc{color:var(--ok)}
+.hb{display:grid;grid-template-columns:minmax(90px,28%) 1fr auto;gap:10px;align-items:center;margin:6px 0;font-size:13px}.hb i{display:block;height:10px;border-radius:5px;background:var(--a);opacity:.85;min-width:2px}.hb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb span:last-child{color:var(--mu);font-variant-numeric:tabular-nums}.bars2{display:flex;align-items:flex-end;gap:2px;height:110px;margin-bottom:22px}.bars2 div{flex:1;background:var(--a);opacity:.85;border-radius:2px 2px 0 0;min-height:2px;position:relative}.bars2 div.b2{background:var(--ok)}.bars2 span{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--mu);white-space:nowrap}.lg{display:flex;gap:14px;font-size:12px;color:var(--mu);margin:0 0 8px}.lg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px}.note{color:var(--mu);font-size:12px}.err{color:var(--bad)}.okc{color:var(--ok)}
 .banner{padding:10px 22px;font-size:13px;text-align:center;border-bottom:1px solid var(--ln)}.banner.trial{background:#1d1a10;color:var(--a2)}.banner.bad{background:#2a1512;color:#f1b3aa}
 .pc{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.pj{background:var(--p2);border:1px solid var(--ln);border-radius:12px;overflow:hidden}.pj img{width:100%;height:140px;object-fit:cover;display:block}.pj div{padding:12px}
 ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
@@ -107,7 +107,7 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
   }
 
   // ---------- shell ----------
-  var TABS = [["overview", "Overview"], ["interactions", "Interactions"], ["leads", "Leads"], ["projects", "Projects"], ["knowledge", "Knowledge"], ["missed", "Missed questions"], ["security", "Security"], ["team", "Team"], ["voice", "Voice"], ["widget", "Widget"], ["usage", "Usage"]];
+  var TABS = [["overview", "Overview"], ["analytics", "Analytics"], ["interactions", "Interactions"], ["leads", "Leads"], ["projects", "Projects"], ["knowledge", "Knowledge"], ["missed", "Missed questions"], ["security", "Security"], ["team", "Team"], ["voice", "Voice"], ["widget", "Widget"], ["usage", "Usage"]];
   function shell() {
     root.textContent = ""; var top = el("div", "top"); var lg = el("div", "logo"); lg.append(el("i"), document.createTextNode("Lara Estate")); top.appendChild(lg);
     var nav = el("nav"); var tabs = TABS.slice(); if (S.me.platformAdmin) tabs.push(["admin", "Admin"]);
@@ -140,6 +140,34 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
   function kpis(list) { var g = el("div", "grid"); list.forEach(function (k) { var d = el("div", "kpi"); d.append(el("b", "", k[1]), el("span", "", k[0])); g.appendChild(d); }); return g; }
 
   // ---------- views ----------
+  // ---- small chart helpers (no libraries) ----
+  function colChart(rows, keys, labelFn) {                                   // rows: [{...}], keys: [{k, cls, name}] drawn side by side per row
+    var max = Math.max.apply(null, [1].concat(rows.map(function (r) { return Math.max.apply(null, keys.map(function (k) { return r[k.k] || 0; })); })));
+    var box = el("div", "bars2"), every = Math.ceil(rows.length / 12);
+    rows.forEach(function (r, i) { var g = el("div"); g.style.cssText = "background:none;opacity:1;display:flex;align-items:flex-end;gap:1px;position:relative;height:100%"; keys.forEach(function (k) { var b = el("div", k.cls || ""); b.style.cssText = "flex:1;height:" + Math.max(2, ((r[k.k] || 0) / max) * 100) + "%"; b.title = labelFn(r) + ": " + (r[k.k] || 0) + " " + k.name; g.appendChild(b); }); if (i % every === 0) g.appendChild(el("span", "", labelFn(r))); box.appendChild(g); });
+    return box;
+  }
+  function hbars(items, fmtv) {                                               // items: [[label, value]]
+    var wrap = el("div"), max = Math.max.apply(null, [1].concat(items.map(function (x) { return x[1]; })));
+    if (!items.length || items.every(function (x) { return !x[1]; })) { wrap.appendChild(el("p", "note", "Nothing to show yet.")); return wrap; }
+    items.forEach(function (x) { var r = el("div", "hb"), b = el("i"); b.style.width = Math.max(2, (x[1] / max) * 100) + "%"; var bw = el("div"); bw.appendChild(b); r.append(el("span", "", x[0]), bw, el("span", "", fmtv ? fmtv(x[1]) : x[1])); wrap.appendChild(r); }); return wrap;
+  }
+  var pairs = function (o) { return Object.keys(o || {}).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); };
+  var dd = function (r) { return r.day.slice(5); };
+  async function analytics(days) {
+    days = days || 30; view.textContent = ""; head("Analytics", "How visitors use Lara on your website. Numbers cover the last " + days + " days.");
+    var bar = el("div", "bar"), sel = el("select"); [7, 30, 90].forEach(function (n) { var o = el("option", "", "Last " + n + " days"); o.value = n; if (n === days) o.selected = true; sel.appendChild(o); }); sel.onchange = function () { analytics(+sel.value); }; bar.appendChild(sel); view.appendChild(bar);
+    var d = await api("/analytics?days=" + days); if (d.error) { view.appendChild(el("p", "err", "Could not load analytics.")); return; }
+    var t = d.totals, pct = function (a, b) { return b ? Math.round((a / b) * 100) + "%" : "—"; };
+    view.appendChild(kpis([["Conversations", t.conversations], ["Visitors (addresses)", t.visitors], ["Leads", t.leads], ["Lead rate", pct(t.leads, t.conversations)], ["Messages", t.messages], ["Messages per chat", t.conversations ? (t.messages / t.conversations).toFixed(1) : "—"], ["Voice calls", t.voice_conversations], ["Voice minutes", Math.round(t.voice_seconds / 60)], ["Questions missed", t.missed]]));
+    var c1 = el("div", "card"); c1.appendChild(el("h3", "", "Conversations and leads per day")); var lg = el("div", "lg"); lg.innerHTML = ""; var l1 = el("span"), b1 = el("b"); b1.style.background = "var(--a)"; l1.append(b1, document.createTextNode("Conversations")); var l2 = el("span"), b2 = el("b"); b2.style.background = "var(--ok)"; l2.append(b2, document.createTextNode("Leads")); lg.append(l1, l2); c1.appendChild(lg); c1.appendChild(colChart(d.daily, [{ k: "conversations", name: "conversations" }, { k: "leads", cls: "b2", name: "leads" }], dd)); view.appendChild(c1);
+    var sp = el("div", "split"), c2 = el("div", "card"); c2.appendChild(el("h3", "", "When visitors talk to Lara (your local time)")); var off = Math.round(-new Date().getTimezoneOffset() / 60), hrs = []; for (var h = 0; h < 24; h++) hrs.push({ day: String(h).padStart(2, "0"), n: 0 }); Object.keys(d.hours).forEach(function (h0) { hrs[(((+h0 + off) % 24) + 24) % 24].n = d.hours[h0]; }); c2.appendChild(colChart(hrs.map(function (x) { return { day: "0-" + x.day, n: x.n }; }), [{ k: "n", name: "conversations" }], function (r) { return r.day.slice(2) + ":00"; }));
+    var c3 = el("div", "card"); c3.appendChild(el("h3", "", "Voice minutes per day")); c3.appendChild(colChart(d.daily.map(function (r) { return { day: r.day, m: Math.round(r.voice_seconds / 60) }; }), [{ k: "m", name: "minutes" }], dd)); sp.append(c2, c3); view.appendChild(sp);
+    var sp2 = el("div", "split"), c4 = el("div", "card"); c4.appendChild(el("h3", "", "From first visit to lead")); c4.appendChild(hbars([["Opened a conversation", d.funnel.visitors], ["Really talked (4+ messages)", d.funnel.engaged], ["Left their details (lead)", d.funnel.leads]]));
+    var c5 = el("div", "card"); c5.appendChild(el("h3", "", "Most asked about projects")); c5.appendChild(hbars(d.projects.map(function (p) { return [p.name, p.n]; }))); sp2.append(c4, c5); view.appendChild(sp2);
+    var sp3 = el("div", "split"), c6 = el("div", "card"); c6.appendChild(el("h3", "", "Who your visitors are")); [["Device", d.device], ["Browser", d.browser], ["System", d.os], ["Language", d.lang]].forEach(function (x) { c6.appendChild(el("p", "note", x[0])); c6.appendChild(hbars(pairs(x[1]))); });
+    var c7 = el("div", "card"); c7.appendChild(el("h3", "", "Pages where chats started")); c7.appendChild(hbars(d.pages.map(function (p) { return [p.path || "/", p.n]; }))); c7.appendChild(el("h3", "", "Questions your website could not answer")); c7.lastChild.style.marginTop = "18px"; c7.appendChild(hbars(d.questions.map(function (q) { return [q.q, q.n]; }))); sp3.append(c6, c7); view.appendChild(sp3);
+  }
   async function overview() {
     head("Overview", "What Lara did on your website."); var s = await api("/stats"); view.appendChild(kpis([["Conversations", s.conversations], ["Messages", s.messages], ["Leads", s.leads], ["Lead rate", s.conversion + "%"], ["Open missed questions", s.missed]]));
     var sp = el("div", "split"), c1 = el("div", "card"); c1.appendChild(el("h3", "", "Last 14 days"));
@@ -313,6 +341,14 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
   }
   async function admin() {
     head("Admin", "All customers. Keys are never shown: only whether one is set."); var list = await api("/admin/tenants", { noTenant: true }); if (list.error) { view.appendChild(el("p", "err", "Not allowed.")); return; }
+    var pa = await api("/admin/analytics?days=30", { noTenant: true });
+    if (!pa.error) {
+      var pt = pa.totals; var ph = el("h3", "", "Platform, last 30 days"); view.appendChild(ph);
+      view.appendChild(kpis([["Customers", pt.tenants], ["New customers", pt.new_tenants], ["Customers with Gemini key", pt.with_key], ["Active customers", pt.active_tenants], ["Conversations", pt.conversations], ["Leads", pt.leads], ["Voice minutes", Math.round(pt.voice_seconds / 60)], ["Pages learned", pt.pages_learned], ["Security events", pt.blocked_events], ["Automatic blocks", pt.auto_blocks]]));
+      var pc = el("div", "card"); pc.appendChild(el("h3", "", "Signups and conversations per day")); var pl = el("div", "lg"), a1 = el("span"), a1b = el("b"); a1b.style.background = "var(--a)"; a1.append(a1b, document.createTextNode("Conversations")); var a2 = el("span"), a2b = el("b"); a2b.style.background = "var(--ok)"; a2.append(a2b, document.createTextNode("Signups")); pl.append(a1, a2); pc.appendChild(pl); pc.appendChild(colChart(pa.daily, [{ k: "conversations", name: "conversations" }, { k: "signups", cls: "b2", name: "signups" }], dd)); view.appendChild(pc);
+      var ps = el("div", "split"), pt1 = el("div", "card"); pt1.appendChild(el("h3", "", "Customers by state")); pt1.appendChild(hbars(pairs(pa.states))); var pt2 = el("div", "card"); pt2.appendChild(el("h3", "", "Busiest customers")); pt2.appendChild(table(["Customer", "Chats", "Leads", "Voice min"], pa.top.filter(function (x) { return x.conversations > 0; }).map(function (x) { return { cells: [x.name, x.conversations, x.leads, Math.round(x.voice_minutes)] }; }))); ps.append(pt1, pt2); view.appendChild(ps);
+      view.appendChild(el("h3", "", "Customers"));
+    }
     var active = list.filter(function (x) { return x.state === "active"; }).length, trial = list.filter(function (x) { return x.state === "trialing"; }).length;
     view.appendChild(kpis([["Customers", list.length], ["Active", active], ["In trial", trial], ["Expired", list.filter(function (x) { return x.state === "expired"; }).length]]));
     var c = el("div", "card"), t = el("table"), tr = el("tr"); ["Customer", "Owner", "State", "Trial ends", "Users", "Week usage", "Key", "Leads", "Actions"].forEach(function (h) { tr.appendChild(el("th", "", h)); }); t.appendChild(tr);
@@ -322,7 +358,7 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
     }); c.appendChild(t); view.appendChild(c);
     var au = await api("/admin/audit", { noTenant: true }), ca = el("div", "card"); ca.appendChild(el("h3", "", "Audit log (latest 200)")); ca.appendChild(table(["When", "Customer", "Role", "Action", "Detail"], au.map(function (a) { return { cells: [fmt(a.at), a.customer || "—", a.actor_role, a.action, a.detail && Object.keys(a.detail).length ? JSON.stringify(a.detail) : ""] }; }))); view.appendChild(ca);
   }
-  var VIEWS = { overview: overview, interactions: function () { return interactions(); }, leads: function () { return leads(); }, projects: projects, knowledge: knowledge, missed: function () { return missed(); }, security: security, team: team, voice: voice, widget: widget, usage: usage, account: account, admin: admin };
+  var VIEWS = { overview: overview, analytics: analytics, interactions: function () { return interactions(); }, leads: function () { return leads(); }, projects: projects, knowledge: knowledge, missed: function () { return missed(); }, security: security, team: team, voice: voice, widget: widget, usage: usage, account: account, admin: admin };
   function render() { if (!S.me) return; RID++; view.textContent = ""; Promise.resolve(VIEWS[S.tab]()).catch(function (e) { if (e.message !== "signed_out") view.appendChild(el("p", "err", "Something went wrong: " + e.message)); }); }
 
   // ---------- boot ----------
