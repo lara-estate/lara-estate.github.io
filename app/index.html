@@ -247,6 +247,20 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
   async function widget() {
     head("Widget", "Install Lara on your website with one line, and choose where she may appear."); var t = await api("/tenant"), c = el("div", "card"); c.appendChild(el("h3", "", "Install")); c.appendChild(el("p", "note", "Paste this line before the closing body tag on every page of your website:"));
     c.appendChild(el("pre", "", "<scr" + 'ipt src="' + L.widget + '" data-key="' + t.keys.public_key + '" data-api="' + L.pubApi + '" async></scr' + "ipt>")); view.appendChild(c);
+    var pv = el("div", "card"); pv.appendChild(el("h3", "", "Live preview: your website with Lara on it")); var pnote = el("p", "note", "Checking your website…"); pv.appendChild(pnote); view.insertBefore(pv, c);
+    api("/preview/check").then(function (pc) {
+      if (pc.error) { pnote.className = "err"; pnote.textContent = "Could not prepare the preview."; return; }
+      var tools = el("div", "bar"), bD = el("button", "btn f", "Desktop"), bM = el("button", "btn", "Phone"), bR = el("button", "btn", "Restart preview"), bO = el("a", "btn", "Open my website"); bO.href = pc.url || "#"; bO.target = "_blank"; bO.rel = "noopener"; if (!pc.url) bO.style.display = "none";
+      tools.append(bD, bM, bR, bO); var stage = el("div"); stage.style.cssText = "display:flex;justify-content:center;background:#0a0a0b;border:1px solid var(--ln);border-radius:10px;padding:10px;overflow:hidden";
+      var fr = el("iframe"); fr.title = "Preview"; fr.style.cssText = "border:0;background:#fff;border-radius:6px;height:" + Math.max(520, Math.min(760, innerHeight - 250)) + "px;width:100%;transition:width .25s"; fr.setAttribute("allow", "microphone; autoplay");
+      var mode = pc.embeddable ? "frame" : "mock";
+      function load() { var h = new URLSearchParams({ k: pc.key, a: L.pubApi, s: L.widget, u: pc.url || "", m: mode, n: pc.name || "Your website", r: pc.reason, i: (pc.images || []).join("|") }); fr.src = "preview.html#" + h.toString(); }
+      bR.onclick = function () { fr.src = "about:blank"; setTimeout(load, 80); };
+      bD.onclick = function () { fr.style.width = "100%"; bD.className = "btn f"; bM.className = "btn"; }; bM.onclick = function () { fr.style.width = "390px"; bM.className = "btn f"; bD.className = "btn"; };
+      stage.appendChild(fr); pnote.className = "note";
+      pnote.textContent = pc.reason === "no_site" ? "Add your website in the Knowledge tab to see the preview." : pc.embeddable ? "This is your real website. Click Lara at the bottom corner and try her, by voice or chat. Calls here count in your usage like any other." : pc.reason === "blocked_by_site" ? "Your website does not allow being shown inside another page, so this is a simplified view. Lara works the same on the real site." : "Could not open your website for the preview (" + pc.reason + "), so this is a simplified view.";
+      pv.append(tools, stage); load();
+    }).catch(function () { });
     var s = el("div", "card"); s.appendChild(el("h3", "", "Settings")); var f = el("div", "split"), l = el("div"), r = el("div"); var acc = el("input"); acc.value = (t.keys.theme && t.keys.theme.accent) || "#c9a96a"; var cap = el("input"); cap.type = "number"; cap.value = t.keys.daily_message_cap;
     var org = el("textarea"); org.rows = 4; org.value = (t.keys.allowed_origins || []).join("\n"); var nm = el("input"); nm.value = t.name; [acc, cap, org, nm].forEach(function (x) { x.disabled = !isOwner() || !canWrite(); });
     l.append(field("Company name (shown in the chat header)", nm), field("Accent color", acc)); r.append(field("Daily message cap (protects you from bots)", cap), field("Websites where Lara may appear (one per line, e.g. https://www.your-company.com). Lara only answers on these. To test with an HTML file opened from your computer, add the word null on its own line (remove it before launch). On localhost add e.g. http://localhost:8000.", org)); f.append(l, r); s.appendChild(f);

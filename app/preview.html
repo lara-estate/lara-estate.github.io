@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lara preview</title>
+<meta name="robots" content="noindex">
+<style>
+html,body{margin:0;height:100%;background:#fff;font-family:"Segoe UI",Arial,sans-serif;color:#222}
+iframe#site{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+.mock{min-height:100%;background:#f4f1ea}
+.mock header{display:flex;align-items:center;gap:20px;padding:16px 28px;background:#fff;border-bottom:1px solid #e5dfd2}
+.mock header b{font:600 18px Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
+.mock header i{display:block;height:8px;width:60px;background:#e5dfd2;border-radius:4px}
+.hero{padding:46px 28px 22px}.hero h1{font:500 34px Georgia,serif;margin:0 0 10px}.hero p{max-width:560px;color:#6b665b;margin:0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding:14px 28px 90px}
+.gal div{height:170px;border-radius:12px;background:#ddd6c6 center/cover no-repeat}
+.note{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;max-width:90%;background:#222;color:#f3ecd9;padding:7px 14px;border-radius:20px;font-size:12px;z-index:2147483000;opacity:.92}
+</style></head><body>
+<div id="stage"></div>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.hash.slice(1)), key = q.get("k") || "", site = q.get("u") || "", mode = q.get("m") || "mock", name = q.get("n") || "Your website", imgs = (q.get("i") || "").split("|").filter(Boolean);
+  var api = q.get("a") || "", src = q.get("s") || "";
+  var st = document.getElementById("stage");
+  function note(t) { var n = document.createElement("div"); n.className = "note"; n.textContent = t; document.body.appendChild(n); setTimeout(function () { n.style.transition = "opacity 1s"; n.style.opacity = 0; }, 9000); }
+  if (mode === "frame" && /^https?:\/\//.test(site)) {
+    var f = document.createElement("iframe"); f.id = "site"; f.src = site; f.referrerPolicy = "no-referrer"; f.setAttribute("allow", "autoplay"); st.appendChild(f);
+  } else {
+    var m = document.createElement("div"); m.className = "mock";
+    var h = document.createElement("header"), b = document.createElement("b"); b.textContent = name; h.appendChild(b); for (var i = 0; i < 4; i++) h.appendChild(document.createElement("i")); m.appendChild(h);
+    var hero = document.createElement("div"); hero.className = "hero"; var h1 = document.createElement("h1"); h1.textContent = name; var p = document.createElement("p"); p.textContent = "A simplified picture of your homepage. Lara appears on your real pages in exactly the same place."; hero.append(h1, p); m.appendChild(hero);
+    var g = document.createElement("div"); g.className = "gal"; (imgs.length ? imgs : ["", "", "", ""]).forEach(function (u) { var d = document.createElement("div"); if (/^https?:\/\//.test(u)) d.style.backgroundImage = 'url("' + u.replace(/"/g, "%22") + '")'; g.appendChild(d); }); m.appendChild(g); st.appendChild(m);
+    note(q.get("r") === "blocked_by_site" ? "Your website does not allow being shown inside another page, so this is a simplified view. Lara works the same on the real site." : "Simplified view of your website. Lara works the same on the real site.");
+  }
+  if (/^https:\/\/[a-z0-9.-]+\.supabase\.co\//.test(src) && /^https:\/\/[a-z0-9.-]+\.supabase\.co\//.test(api) && /^pk_[0-9a-f]+$/.test(key)) {
+    document.write('<scr' + 'ipt src="' + src + '" data-key="' + key + '" data-api="' + api + '" async></scr' + 'ipt>');
+  } else note("Preview needs a saved website and key. Open the Knowledge tab first.");
+})();
+</script>
+</body></html>
