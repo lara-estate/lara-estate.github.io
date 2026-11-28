@@ -250,11 +250,12 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
     var pv = el("div", "card"); pv.appendChild(el("h3", "", "Live preview: your website with Lara on it")); var pnote = el("p", "note", "Checking your website…"); pv.appendChild(pnote); view.insertBefore(pv, c);
     api("/preview/check").then(function (pc) {
       if (pc.error) { pnote.className = "err"; pnote.textContent = "Could not prepare the preview."; return; }
-      var tools = el("div", "bar"), bD = el("button", "btn f", "Desktop"), bM = el("button", "btn", "Phone"), bR = el("button", "btn", "Restart preview"), bO = el("a", "btn", "Open my website"); bO.href = pc.url || "#"; bO.target = "_blank"; bO.rel = "noopener"; if (!pc.url) bO.style.display = "none";
-      tools.append(bD, bM, bR, bO); var stage = el("div"); stage.style.cssText = "display:flex;justify-content:center;background:#0a0a0b;border:1px solid var(--ln);border-radius:10px;padding:10px;overflow:hidden";
+      var tools = el("div", "bar"), bD = el("button", "btn f", "Desktop"), bM = el("button", "btn", "Phone"), bR = el("button", "btn", "Restart preview"), bV = el("button", "btn", pc.embeddable ? "Page looks wrong? Simplified view" : "Try the real website"), bO = el("a", "btn", "Open my website"); bO.href = pc.url || "#"; bO.target = "_blank"; bO.rel = "noopener"; if (!pc.url) bO.style.display = "none";
+      tools.append(bD, bM, bR, bV, bO); var stage = el("div"); stage.style.cssText = "display:flex;justify-content:center;background:#0a0a0b;border:1px solid var(--ln);border-radius:10px;padding:10px;overflow:hidden";
       var fr = el("iframe"); fr.title = "Preview"; fr.style.cssText = "border:0;background:#fff;border-radius:6px;height:" + Math.max(520, Math.min(760, innerHeight - 250)) + "px;width:100%;transition:width .25s"; fr.setAttribute("allow", "microphone; autoplay");
       var mode = pc.embeddable ? "frame" : "mock";
       function load() { var h = new URLSearchParams({ k: pc.key, a: L.pubApi, s: L.widget, u: pc.url || "", m: mode, n: pc.name || "Your website", r: pc.reason, i: (pc.images || []).join("|") }); fr.src = "preview.html#" + h.toString(); }
+      bV.onclick = function () { mode = mode === "frame" ? "mock" : "frame"; bV.textContent = mode === "frame" ? "Page looks wrong? Simplified view" : "Try the real website"; fr.src = "about:blank"; setTimeout(load, 80); };
       bR.onclick = function () { fr.src = "about:blank"; setTimeout(load, 80); };
       bD.onclick = function () { fr.style.width = "100%"; bD.className = "btn f"; bM.className = "btn"; }; bM.onclick = function () { fr.style.width = "390px"; bM.className = "btn f"; bD.className = "btn"; };
       stage.appendChild(fr); pnote.className = "note";
