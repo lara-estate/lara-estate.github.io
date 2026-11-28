@@ -38,6 +38,23 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
 @keyframes sprout{from{opacity:0;transform:translateX(-12px) scale(.97)}to{opacity:1;transform:none}}@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(201,169,106,0)}100%{box-shadow:0 0 0 0 rgba(201,169,106,0)}}
 @media(prefers-reduced-motion:reduce){.gnode{animation:none;opacity:1}.gnode.fresh .dot{animation:none}}
 .tree li{margin:2px 0}.tree{margin:0;padding-inline-start:18px;color:var(--mu)}.tree b{color:var(--tx);font-weight:500}
+
+/* setup guide */
+.g-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--a);background:rgba(201,169,106,.1);color:var(--a2);border-radius:20px;padding:6px 14px;cursor:pointer;font-size:13px;white-space:nowrap}.g-btn:hover{background:var(--a);color:#16120a}.g-btn i{font-style:normal}.g-btn b{font-weight:600}
+.g-btn.pulse{animation:gpulse 2s infinite}@keyframes gpulse{70%{box-shadow:0 0 0 10px rgba(201,169,106,0)}0%{box-shadow:0 0 0 0 rgba(201,169,106,.55)}}
+.g-dim{position:fixed;inset:0;background:rgba(5,5,7,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:40;animation:gfade .3s both}
+.g-pan{position:fixed;right:22px;bottom:22px;width:380px;max-width:calc(100vw - 24px);z-index:50;background:linear-gradient(165deg,#1d1a12,#141416 55%);border:1px solid var(--a);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px rgba(201,169,106,.15);padding:18px 20px 16px;animation:gin .45s cubic-bezier(.2,.8,.2,1) both}
+.g-pan.center{right:50%;bottom:50%;transform:translate(50%,50%);width:460px;padding:26px 28px 22px;animation:gfade .35s both}
+.g-pan.still,.g-dim.still{animation:none}@keyframes gin{from{opacity:0;transform:translateY(20px) scale(.97)}}@keyframes gfade{from{opacity:0}}
+.g-k{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--a)}.g-x{background:none;border:0;color:var(--mu);cursor:pointer;font-size:18px;line-height:1;padding:2px 4px}.g-x:hover{color:var(--a2)}
+.g-dots{display:flex;gap:6px;margin:12px 0 14px}.g-dots span{flex:1;height:4px;border-radius:2px;background:#2a2a30;position:relative;overflow:hidden;cursor:pointer}.g-dots span.ok{background:var(--ok)}.g-dots span.cur{background:var(--a)}.g-dots span.cur.ok{background:linear-gradient(90deg,var(--ok),var(--a))}
+.g-pan h2{font-family:Georgia,serif;font-weight:500;font-size:21px;margin:0 0 8px;line-height:1.25}.g-pan.center h2{font-size:26px}.g-pan p{margin:0 0 10px;color:#d4cdbf;font-size:13.5px;line-height:1.6}
+.g-list{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:7px}.g-list li{display:flex;gap:10px;align-items:center;font-size:13px;color:#d4cdbf}.g-list li i{width:20px;height:20px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--mu);flex:none}.g-list li.ok i{background:var(--ok);border-color:var(--ok);color:#0b0b0c}.g-list li.ok span{color:var(--mu);text-decoration:line-through}
+.g-st{font-size:12.5px;border-radius:8px;padding:8px 10px;margin:0 0 12px}.g-st.ok{background:rgba(111,191,139,.12);border:1px solid rgba(111,191,139,.4);color:var(--ok)}.g-st.todo{background:rgba(224,178,90,.08);border:1px solid rgba(224,178,90,.3);color:var(--warn)}
+.g-row{display:flex;gap:8px;align-items:center}.g-row .sp{flex:1}.g-row .btn{padding:7px 14px}.g-skip{background:none;border:0;color:var(--mu);cursor:pointer;font-size:12.5px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}.g-skip:hover{color:var(--a2)}
+.g-spot{position:relative;z-index:3;outline:2px solid var(--a)!important;outline-offset:4px;border-radius:8px;animation:gspot 1.8s infinite}@keyframes gspot{0%,100%{box-shadow:0 0 0 0 rgba(201,169,106,.5)}60%{box-shadow:0 0 0 12px rgba(201,169,106,0)}}
+@media(max-width:700px){.g-pan{right:12px;left:12px;bottom:12px;width:auto}.g-pan.center{left:12px;right:12px;bottom:50%;transform:translateY(50%);width:auto}}
+@media(prefers-reduced-motion:reduce){.g-pan,.g-dim,.g-spot,.g-btn.pulse{animation:none}}
 </style></head><body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
@@ -111,10 +128,11 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
   function shell() {
     root.textContent = ""; var top = el("div", "top"); var lg = el("div", "logo"); lg.append(el("i"), document.createTextNode("Lara Estate")); top.appendChild(lg);
     var nav = el("nav"); var tabs = TABS.slice(); if (S.me.platformAdmin) tabs.push(["admin", "Admin"]);
-    tabs.forEach(function (t) { var b = el("button", S.tab === t[0] ? "on" : "", t[1]); b.onclick = function () { S.tab = t[0]; shell(); render(); }; nav.appendChild(b); });
+    tabs.forEach(function (t) { var b = el("button", S.tab === t[0] ? "on" : "", t[1]); b.onclick = function () { S.tab = t[0]; Guide.onTab(t[0]); shell(); render(); }; nav.appendChild(b); });
     top.append(nav, el("div", "sp"));
     if (S.me.tenants.length > 1) { var sel = el("select"); S.me.tenants.forEach(function (t) { var o = el("option", "", t.name); o.value = t.id; if (t.id === S.tid) o.selected = true; sel.appendChild(o); }); sel.onchange = function () { S.tid = sel.value; localStorage.setItem("lara-tid", S.tid); shell(); render(); }; top.appendChild(sel); }
     else if (tenant()) top.appendChild(el("span", "tag", tenant().name));
+    if (tenant()) top.appendChild(Guide.topButton(top));
     var acc = el("button", "btn", S.me.user.email); acc.onclick = function () { S.tab = "account"; shell(); render(); }; top.appendChild(acc);
     bannerEl = el("div"); view = el("main"); root.append(top, bannerEl, view); banner();
   }
@@ -359,7 +377,74 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
     var au = await api("/admin/audit", { noTenant: true }), ca = el("div", "card"); ca.appendChild(el("h3", "", "Audit log (latest 200)")); ca.appendChild(table(["When", "Customer", "Role", "Action", "Detail"], au.map(function (a) { return { cells: [fmt(a.at), a.customer || "—", a.actor_role, a.action, a.detail && Object.keys(a.detail).length ? JSON.stringify(a.detail) : ""] }; }))); view.appendChild(ca);
   }
   var VIEWS = { overview: overview, analytics: analytics, interactions: function () { return interactions(); }, leads: function () { return leads(); }, projects: projects, knowledge: knowledge, missed: function () { return missed(); }, security: security, team: team, voice: voice, widget: widget, usage: usage, account: account, admin: admin };
-  function render() { if (!S.me) return; RID++; view.textContent = ""; Promise.resolve(VIEWS[S.tab]()).catch(function (e) { if (e.message !== "signed_out") view.appendChild(el("p", "err", "Something went wrong: " + e.message)); }); }
+  function render() { if (!S.me) return; RID++; view.textContent = ""; var p = Promise.resolve(VIEWS[S.tab]()); p.then(function () { Guide.onRender(); }, function () { }); p.catch(function (e) { if (e.message !== "signed_out") view.appendChild(el("p", "err", "Something went wrong: " + e.message)); }); }
+
+  // ---------- setup guide (first visit: learn -> review -> voice key -> widget). State per user+workspace in this browser. ----------
+  var Guide = (function () {
+    var STEPS = [
+      { id: "welcome", tab: "overview", center: true, k: "Welcome", title: "Let's put Lara to work on your website", body: "Four short steps, about five minutes. I'll take you to each screen and show you exactly where to click. You can skip this guide at any time and open it again from the Setup guide button at the top." },
+      { id: "learn", tab: "knowledge", k: "Step 1 of 4", title: "Let Lara learn your website", body: "Type your website address and press “Save & learn my website”. Lara reads your pages and builds your projects, photos and brochures. Wait until you see “Lara has learned your website”, then press Next.", target: 'input[placeholder="https://www.your-company.com"]', done: function (s) { return s.learned; }, okText: "Done: Lara has learned your website.", todo: "Not done yet: add your address and press the gold button." },
+      { id: "review", tab: "projects", k: "Step 2 of 4", title: "Check what Lara learned", body: "These are the project cards Lara built from your site: names, locations, features, unit types and photos. If something is missing here, it is missing on your website too, and Lara will not invent it. The full page tree is in Knowledge.", target: ".pc", done: function (s) { return s.projects > 0; }, okText: "Lara found your projects.", todo: "No project cards yet. Finish step 1 first, or learn your website again." },
+      { id: "voice", tab: "voice", k: "Step 3 of 4 · optional", title: "Add your Google AI Studio key", body: "For live voice calls, open Google AI Studio, create an API key, paste it here, then press “Save key” and “Test key”. Google bills you directly, so you control the cost. No key? Lara still chats, and you can add it later.", target: 'input[type="password"]', done: function (s) { return s.key; }, okText: "Your key is saved.", todo: "No key yet. You can skip this step and come back later.", optional: true },
+      { id: "widget", tab: "widget", k: "Step 4 of 4", title: "Put Lara on your website", body: "Try Lara in the live preview. Then, under Settings, list the websites where Lara may appear (for example https://www.your-company.com) and press Save. Finally copy the install line into your website before </body>, or send it to whoever manages your site.", target: "textarea", done: function (s) { return s.origins; }, okText: "Your website is allowed. Paste the install line and Lara goes live.", todo: "Add your website under “Websites where Lara may appear” and press Save." },
+      { id: "done", tab: "overview", center: true, k: "All set", title: "Lara is ready ✨", body: "New chats, calls and leads will appear in Overview, Interactions and Leads. You can open this guide again at any time from the Setup guide button at the top." }
+    ];
+    var st = { learned: false, projects: 0, key: false, origins: false }, lastStep = -1, pan = null, dim = null, spot = null, btn = null, open = false;
+    function key() { return "lara-guide:" + (S.me && S.me.user && S.me.user.id) + ":" + S.tid; }
+    function load() { try { return JSON.parse(localStorage.getItem(key())) || {}; } catch (e) { return {}; } }
+    function save(o) { try { var c = load(); for (var k in o) c[k] = o[k]; localStorage.setItem(key(), JSON.stringify(c)); } catch (e) { } }
+    var TASKS = STEPS.slice(1, 5);
+    function doneCount() { return TASKS.filter(function (x) { return x.done(st); }).length; }
+    async function refresh() {
+      try { var t = await api("/tenant"); st.learned = !!t.knowledge; st.projects = (t.knowledge && t.knowledge.stats && t.knowledge.stats.projects) || 0; st.origins = !!(t.keys && (t.keys.allowed_origins || []).some(function (o) { return o && o !== "null" && !/localhost|127\.0\.0\.1/.test(o); })); } catch (e) { }
+      try { var sc = await api("/secrets"); st.key = !!(sc && sc.gemini && sc.gemini.set); } catch (e) { }
+      paintBtn(); if (open) paint();
+    }
+    function paintBtn() { if (!btn) return; var n = doneCount(); btn.innerHTML = ""; var i = el("i", "", n >= 4 ? "✓" : "✦"); btn.append(i, document.createTextNode(" Setup guide "), el("b", "", n + "/4")); btn.classList.toggle("pulse", !open && TASKS.some(function (x) { return !x.optional && !x.done(st); })); }
+    function topButton(top) { btn = el("button", "g-btn"); btn.title = "Open the step-by-step setup guide"; btn.onclick = function () { start(true); }; paintBtn(); return btn; }
+    function clearSpot() { if (spot) spot.classList.remove("g-spot"); spot = null; }
+    function close() { open = false; lastStep = -1; clearSpot(); if (pan) pan.remove(); if (dim) dim.remove(); pan = dim = null; paintBtn(); }
+    function go(i) {
+      i = Math.max(0, Math.min(STEPS.length - 1, i)); save({ step: i }); var s = STEPS[i];
+      if (S.tab !== s.tab) { S.tab = s.tab; shell(); render(); } else { paint(); after(); }
+    }
+    function cur() { var i = load().step; return typeof i === "number" ? i : 0; }
+    function paint() {
+      if (pan) pan.remove(); if (dim) dim.remove(); dim = null; var i = cur(), s = STEPS[i];
+      if (s.center) { dim = el("div", "g-dim"); dim.onclick = function () { }; document.body.appendChild(dim); }
+      pan = el("div", "g-pan" + (s.center ? " center" : "") + (lastStep === i ? " still" : "")); if (s.center && lastStep === i) dim.classList.add("still"); lastStep = i; pan.setAttribute("role", "dialog"); pan.setAttribute("aria-label", "Setup guide");
+      var k = el("div", "g-k"), x = el("button", "g-x", "×"); x.title = "Close the guide (open it again from Setup guide)"; x.setAttribute("aria-label", "Close guide"); x.onclick = skip; k.append(el("span", "", s.k), x); pan.appendChild(k);
+      var dots = el("div", "g-dots"); TASKS.forEach(function (t, j) { var d = el("span", (t.done(st) ? "ok" : "") + (j + 1 === i ? " cur" : "")); d.title = t.title; d.onclick = function () { go(j + 1); }; dots.appendChild(d); }); pan.appendChild(dots);
+      pan.append(el("h2", "", s.title), el("p", "", s.body));
+      if (s.id === "welcome" || s.id === "done") { var ul = el("ul", "g-list"); TASKS.forEach(function (t) { var li = el("li", t.done(st) ? "ok" : ""); li.append(el("i", "", t.done(st) ? "✓" : String(TASKS.indexOf(t) + 1)), el("span", "", t.title + (t.optional ? " (optional)" : ""))); ul.appendChild(li); }); pan.appendChild(ul); }
+      else if (s.done) pan.appendChild(el("div", "g-st " + (s.done(st) ? "ok" : "todo"), (s.done(st) ? "✓ " : "") + (s.done(st) ? s.okText : s.todo)));
+      var row = el("div", "g-row");
+      if (s.id !== "done") { var sk = el("button", "g-skip", s.id === "welcome" ? "Skip, I'll explore myself" : "Skip guide"); sk.onclick = skip; row.appendChild(sk); }
+      row.appendChild(el("div", "sp"));
+      if (i > 0 && s.id !== "done") { var bk = el("button", "btn", "Back"); bk.onclick = function () { go(i - 1); }; row.appendChild(bk); }
+      var nx = el("button", "btn f", s.id === "welcome" ? "Start" : s.id === "done" ? "Finish" : s.optional && !s.done(st) ? "Skip this step →" : "Next →");
+      nx.onclick = function () { if (s.id === "done") { save({ off: true, finished: true }); close(); return; } go(i + 1); }; row.appendChild(nx); pan.appendChild(row);
+      document.body.appendChild(pan); setTimeout(function () { try { nx.focus({ preventScroll: true }); } catch (e) { } }, 50);
+    }
+    function after() {
+      if (!open) return; var s = STEPS[cur()]; clearSpot(); if (!s.target || S.tab !== s.tab) return; var my = RID, tries = 0;
+      (function find() { if (!open || my !== RID) return; var t = view && view.querySelector(s.target); if (t) { spot = t; t.classList.add("g-spot"); t.scrollIntoView({ block: "center", behavior: "smooth" }); [900, 2200].forEach(function (ms) { setTimeout(function () { if (spot !== t || !open) return; var r = t.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 40) t.scrollIntoView({ block: "center", behavior: "smooth" }); }, ms); }); return; } if (tries++ < 30) setTimeout(find, 150); })();
+    }
+    function skip() { save({ off: true }); close(); }
+    function start(manual) {
+      var c = load(); if (manual) { var first = 1 + TASKS.findIndex(function (t) { return !t.done(st); }); save({ off: false, finished: false, step: c.finished || first < 1 ? 0 : (c.step && c.step < STEPS.length - 1 ? c.step : first) }); }
+      open = true; var s = STEPS[cur()]; if (S.tab !== s.tab) { S.tab = s.tab; shell(); render(); } else { paint(); after(); } paintBtn();
+    }
+    async function boot() {
+      await refresh(); var c = load();
+      if (c.off || c.finished) return;
+      if (doneCount() >= 4 && c.step === undefined) return; // existing customer already set up: do not interrupt
+      start(false);
+    }
+    function onRender() { if (open) { paint(); after(); } if (open || doneCount() < 4) refresh(); }
+    function onTab(tab) { if (!open) return; var i = cur(), s = STEPS[i]; if (s.tab !== tab) { var j = STEPS.findIndex(function (x, n) { return n > 0 && x.tab === tab; }); if (j > 0) save({ step: j }); else { close(); } } }
+    return { topButton: topButton, boot: boot, onRender: onRender, onTab: onTab };
+  })();
 
   // ---------- boot ----------
   async function boot() {
@@ -369,7 +454,7 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
     if (invTok) { var ar = await api("/accept-invite", { method: "POST", noTenant: true, body: { token: invTok } }); sessionStorage.removeItem("lara-invite"); history.replaceState(null, "", location.pathname); if (!ar.error) { S.me = await api("/me", { noTenant: true }); S.tid = ar.tenant; } }
     if (!S.me.tenants.length) { showOnboarding(); return; }
     var saved = localStorage.getItem("lara-tid"); S.tid = (S.tid && S.me.tenants.some(function (t) { return t.id === S.tid; })) ? S.tid : (S.me.tenants.some(function (t) { return t.id === saved; }) ? saved : S.me.tenants[0].id);
-    shell(); render(); setInterval(banner, 60000);
+    shell(); render(); setInterval(banner, 60000); Guide.boot();
   }
   sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") showReset(); });
   boot();
