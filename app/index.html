@@ -7,13 +7,13 @@
 button,input,select,textarea{font:inherit;color:inherit}a{color:var(--a2)}
 .top{display:flex;align-items:center;gap:16px;padding:10px 22px;border-bottom:1px solid var(--ln);background:#0e0e10;position:sticky;top:0;z-index:5;flex-wrap:wrap}
 .logo{font-family:Georgia,serif;font-size:18px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}.logo i{display:inline-block;width:14px;height:14px;border:1px solid var(--a);transform:rotate(45deg);margin-inline-end:10px;vertical-align:-1px}
-nav{display:flex;gap:2px;flex-wrap:wrap}nav button{background:none;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--mu)}nav button.on,nav button:hover{background:var(--p2);color:var(--a2)}
+nav{display:flex;gap:2px;flex-wrap:wrap}nav button{background:none;border:0;padding:8px 9px;border-radius:8px;cursor:pointer;color:var(--mu)}nav button.on,nav button:hover{background:var(--p2);color:var(--a2)}
 .sp{flex:1}.tag{font-size:11px;border:1px solid var(--ln);border-radius:20px;padding:2px 10px;color:var(--a2)}
 main{padding:22px;max-width:1280px;margin:0 auto}
 h1{font-family:Georgia,serif;font-weight:500;font-size:26px;margin:0 0 4px}.sub{color:var(--mu);margin:0 0 20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
 .kpi{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px}.kpi b{display:block;font-size:30px;font-family:Georgia,serif;color:var(--a2)}.kpi span{color:var(--mu);font-size:12px;letter-spacing:.05em;text-transform:uppercase}
-.card{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:18px}.card h3{margin:0 0 12px;font-size:15px;font-weight:600}
+.card{overflow-x:auto;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:18px}.card h3{margin:0 0 12px;font-size:15px;font-weight:600}
 table{width:100%;border-collapse:collapse}th{text-align:start;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--a);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--ln)}td{padding:10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}tr.row:hover td{background:rgba(255,255,255,.025);cursor:pointer}
 .btn{background:transparent;border:1px solid var(--a);color:var(--a2);border-radius:8px;padding:7px 14px;cursor:pointer}.btn:hover,.btn.f{background:var(--a);color:#16120a}.btn[disabled]{opacity:.45;cursor:default}.btn.d{border-color:var(--bad);color:#f1b3aa}.btn.d:hover{background:var(--bad);color:#16120a}
 input,select,textarea{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:9px 12px;outline:0}input:focus,select:focus,textarea:focus{border-color:var(--a)}
@@ -46,7 +46,7 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   var root = $("#root"), L = window.LARA, sb = window.supabase.createClient(L.url, L.anon, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-  var S = { session: null, me: null, tid: null, tab: "overview", info: null }, view, bannerEl;
+  var RID = 0, S = { session: null, me: null, tid: null, tab: "overview", info: null }, view, bannerEl;
   var fmt = function (d) { if (!d) return "—"; var x = new Date(d); return isNaN(x) ? "—" : x.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); };
   var mins = function (s) { return Math.round((s || 0) / 60); };
   try { var inv = new URL(location.href).searchParams.get("invite"); if (inv) sessionStorage.setItem("lara-invite", inv); } catch (e) { /* no storage */ }
@@ -55,9 +55,11 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
   async function api(path, opt) {
     opt = opt || {}; var ses = (await sb.auth.getSession()).data.session; if (!ses) { showAuth(); throw new Error("signed_out"); }
     var h = { Authorization: "Bearer " + ses.access_token, "content-type": "application/json" }; if (S.tid && !opt.noTenant) h["x-tenant"] = S.tid;
-    var r = await fetch(L.api + path, { method: opt.method || "GET", headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined });
+    var my = RID, r = await fetch(L.api + path, { method: opt.method || "GET", headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined });
     if (r.status === 401) { await sb.auth.signOut(); showAuth(); throw new Error("signed_out"); }
-    return opt.raw ? r : r.json();
+    var out = opt.raw ? r : await r.json();
+    if (my !== RID) return new Promise(function () { });   // the user moved to another page meanwhile: this old page must not draw into the new one
+    return out;
   }
   var canWrite = function () { var t = tenant(); return t && ["trialing", "active", "past_due"].indexOf(t.state) >= 0; };
   var tenant = function () { return S.me && S.me.tenants.filter(function (t) { return t.id === S.tid; })[0] || null; };
@@ -141,7 +143,7 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
     var sp = el("div", "split"), c1 = el("div", "card"); c1.appendChild(el("h3", "", "Last 14 days"));
     var days = Object.entries(s.days), max = Math.max.apply(null, [1].concat(days.map(function (d) { return d[1].conversations; }))), bars = el("div", "bars"); bars.style.marginBottom = "22px";
     days.forEach(function (d) { var b = el("div"); b.style.height = Math.max(2, (d[1].conversations / max) * 100) + "%"; b.title = d[0] + ": " + d[1].conversations + " conversations, " + d[1].leads + " leads"; b.appendChild(el("span", "", d[0].slice(8))); bars.appendChild(b); }); c1.appendChild(bars);
-    var c2 = el("div", "card"); c2.appendChild(el("h3", "", "Most asked about projects")); c2.appendChild(s.byProject.length ? table(["Project", "Conversations"], s.byProject.map(function (p) { return { cells: [p.name, p.n] }; })) : el("p", "note", "No conversations yet. Learn your website (Knowledge) and install the widget (Widget)."));
+    var c2 = el("div", "card"); c2.appendChild(el("h3", "", "Most asked about projects")); c2.appendChild(s.byProject.length ? table(["Project", "Conversations"], s.byProject.map(function (p) { return { cells: [p.name, p.n] }; })) : el("p", "note", s.conversations ? "No conversation has mentioned a specific project yet." : "No conversations yet. Learn your website (Knowledge) and install the widget (Widget)."));
     sp.append(c1, c2); view.appendChild(sp);
   }
   async function interactions(page, size, q) {
@@ -182,7 +184,7 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
   }
   async function projects() {
     head("Projects", "Project cards Lara built from your website. A fact your site does not state stays empty: Lara never invents it."); var list = await api("/projects"), g = el("div", "pc");
-    list.forEach(function (p) { var c = el("div", "pj"); if (p.hero) { var i = el("img"); i.src = p.hero; i.alt = ""; c.appendChild(i); } var b = el("div"), en = p.loc.en || Object.values(p.loc)[0];
+    list.forEach(function (p) { var c = el("div", "pj"); if (p.hero) { var i = el("img"); i.alt = ""; i.onerror = function () { var alt = (p.images || []).map(function (x) { return x.src || x.url || x; }).filter(function (u) { return typeof u === "string" && u !== p.hero; })[0]; if (alt && !i.dataset.tried) { i.dataset.tried = 1; i.src = alt; } else i.remove(); }; i.src = p.hero; c.appendChild(i); } var b = el("div"), en = p.loc.en || Object.values(p.loc)[0];
       b.append(el("b", "", en.name), el("div", "note", ((en.facts && en.facts.location) || p.cityKey || "—") + " · " + p.kinds.join(", ")), el("p", "", en.tagline || ""), el("div", "note", en.features.length + " features · " + en.units.length + " unit types · " + p.images.length + " photos · languages: " + Object.keys(p.loc).join(", "))); c.appendChild(b); g.appendChild(c); });
     view.appendChild(g); if (!list.length) view.appendChild(el("p", "note", "Nothing yet. Open Knowledge and learn your website."));
   }
@@ -191,20 +193,20 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
     var row = el("div", "bar"), u = el("input"); u.value = (t.site && t.site.url) || ""; u.placeholder = "https://www.your-company.com"; u.style.minWidth = "320px"; u.disabled = !canWrite(); var go = el("button", "btn f", "Save & learn my website"), msg = el("span", "note", t.knowledge ? "Last learned: " + fmt(t.knowledge.built_at) : "Not learned yet"); go.disabled = !canWrite();
     go.onclick = async function () {
       go.disabled = true; var s = await api("/tenant/update", { method: "POST", body: { siteUrl: u.value } }); if (s.error) { msg.textContent = s.error === "bad_url" ? "That address does not look right." : "Only the account owner can change this."; msg.className = "err"; go.disabled = false; return; }
-      var j = await api("/ingest", { method: "POST" }); if (j.error) { msg.textContent = j.error === "already_running" ? "A scan is already running." : j.error === "subscription_inactive" ? "Your trial has ended." : "Could not start: " + j.error; msg.className = "err"; go.disabled = false; return; } msg.className = "note";
+      var j = await api("/ingest", { method: "POST" }); if (j.error) { msg.textContent = j.error === "already_running" ? "A scan is already running." : j.error === "subscription_inactive" ? "Your trial has ended." : "Could not start: " + j.error; msg.className = "err"; go.disabled = false; return; } msg.className = "note"; msg.textContent = "Starting…";
       var lc = el("div", "card live"), lh = el("h3", "", "Lara is reading your website"), lp = el("p", "note", "Starting…"), root = el("div", "gnode root"), ulg = el("ul", "grow"), seen = {}, nshown = 0;
       root.append(el("i", "dot"), el("b", "", hostOf(u.value)), el("span", "note", "  home of the tree")); lc.append(lh, lp, root, ulg); c.after(lc);
       function depthOf(p) { return Math.min(3, (p.split("?")[0].split("/").filter(Boolean).length)); }
       for (;;) { await new Promise(function (r) { setTimeout(r, 900); }); var st = await api("/jobs/" + j.job); var S = st.stats || {}, L = S.live || [];
         msg.textContent = st.status === "running" ? (S.phase === "rendering" ? "browser · " : "reading · ") + (st.pages || 0) + " pages" : st.status;
-        L.forEach(function (pg) { if (seen[pg.u]) return; seen[pg.u] = 1; var li = el("li", "gnode"), d = depthOf(pg.u); li.style.marginLeft = (d * 16) + "px"; li.style.animationDelay = Math.min(nshown * 90, 700) + "ms"; nshown++;
-          li.append(el("i", "dot"), el("b", "", pg.t || pg.u), el("span", "path", "  " + (pg.u === "/" ? "home" : pg.u))); ulg.querySelectorAll(".fresh").forEach(function (x) { x.classList.remove("fresh"); }); li.classList.add("fresh"); ulg.appendChild(li); lc.scrollTop = lc.scrollHeight; });
+        var bi = 0, gap = Math.max(60, Math.min(200, 5000 / Math.max(1, L.length))); L.forEach(function (pg) { if (seen[pg.u]) return; seen[pg.u] = 1; var li = el("li", "gnode"), d = depthOf(pg.u); li.style.marginLeft = (d * 16) + "px"; li.style.animationDelay = Math.min(bi++ * gap, 6000) + "ms"; nshown++;
+          li.append(el("i", "dot"), el("b", "", pg.t || pg.u), el("span", "path", "  " + (pg.u === "/" ? "home" : pg.u))); ulg.querySelectorAll(".fresh").forEach(function (x) { x.classList.remove("fresh"); }); li.classList.add("fresh"); ulg.appendChild(li); (function (dl) { setTimeout(function () { lc.scrollTop = lc.scrollHeight; }, dl + 60); })(parseInt(li.style.animationDelay, 10) || 0); });
         lp.textContent = S.phase === "rendering" ? "This website builds its pages with JavaScript, so Lara is opening it in a real browser. This can take a minute or two. " + (st.pages ? st.pages + " pages read so far." : "Starting the browser…") : S.phase === "building" ? "Read " + (st.pages || nshown) + " pages. Now building project cards and the search index…" : S.phase === "saving" && S.found ? "Found " + S.found.projects + " projects, " + S.found.passages + " passages and " + S.found.images + " photos. Saving…" : st.status === "running" ? "Reading pages: " + (st.pages || nshown) + " so far" : "Done.";
         if (st.status !== "running") { if (st.status === "failed") { msg.textContent = "Could not learn this website"; msg.className = "err"; lp.textContent = st.error; lp.className = "err"; } else { msg.className = "okc"; lh.textContent = "Lara has learned your website"; var ST = st.stats || {}; if (ST.pages && (ST.thinPages >= Math.max(3, ST.pages * 0.25) || (!ST.projects && ST.passages < 30))) { var wn = el("p", "err", "Lara could read only part of this website: " + (ST.thinPages || 0) + " of " + ST.pages + " pages are built with JavaScript, so their text is not in the page itself. Lara learned what she could. Full support for these sites is being added."); lc.appendChild(wn); } lp.textContent = "Done: " + (st.stats ? st.stats.pages + " pages, " + st.stats.projects + " projects, " + st.stats.passages + " passages, " + st.stats.images + " photos." : ""); } break; } }
-      go.disabled = false; if (msg.className === "okc") setTimeout(function () { render(); }, 800);
+      go.disabled = false; if (msg.className === "okc") setTimeout(function () { render(); }, 4500);
     };
     function hostOf(x) { try { return new URL(x).host; } catch (e) { return x; } }
-    row.append(u, go, msg); c.appendChild(row); c.appendChild(el("p", "note", "Trial accounts scan up to 40 pages. Lara only reads pages your robots.txt allows, on your own domain."));
+    row.append(u, go, msg); c.appendChild(row); c.appendChild(el("p", "note", (t.state === "trialing" ? "Trial accounts scan up to 40 pages. " : "Your plan scans up to 200 pages. ") + "Lara only reads pages your robots.txt allows, on your own domain."));
     if (t.knowledge) c.appendChild(kpis([["Pages", t.knowledge.stats.pages], ["Projects", t.knowledge.stats.projects], ["Passages", t.knowledge.stats.passages], ["Photos", t.knowledge.stats.images], ["Brochures", t.knowledge.stats.brochures]]));
     view.appendChild(c); var k = await api("/knowledge"); if (!k.tree) return;
     var tc = el("div", "card"); tc.appendChild(el("h3", "", "Site tree (titles only: what Lara scans first)")); var ul = el("ul", "tree");
@@ -237,9 +239,9 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
     rm.onclick = async function () { if (!confirm("Remove the saved key? Premium voice will stop until you add a key again.")) return; await api("/secret", { method: "POST", body: { name: "gemini_key", value: "" } }); msg.className = "note"; msg.textContent = "Key removed."; refresh(await api("/secrets")); };
     row.append(save, test, rm); c.append(status, inp, row, msg); view.appendChild(c);
     var vo = (t.keys.settings && t.keys.settings.voice) || {}, vm = el("div", "card"); vm.appendChild(el("h3", "", "Voice settings")); var mode = el("select"); [["auto", "Premium (Gemini Live) when a key is saved, otherwise browser voice"], ["browser", "Always browser voice (free, lower quality)"]].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; if ((vo.mode || "auto") === o[0]) x.selected = true; mode.appendChild(x); });
-    var model = el("input"); model.value = vo.model || "gemini-2.5-flash-native-audio-preview-12-2025"; var vc = el("select"); ["Aoede", "Kore", "Leda", "Zephyr", "Puck", "Charon", "Fenrir", "Orus"].forEach(function (n) { var x = el("option", "", n); x.value = n; if ((vo.voice || "Aoede") === n) x.selected = true; vc.appendChild(x); });
-    var cap = el("input"); cap.type = "number"; cap.value = Math.round(t.keys.voice_seconds_cap / 60); var s3 = el("button", "btn f", "Save voice settings"), m3 = el("span", "note"); m3.style.marginInlineStart = "12px"; [mode, model, vc, cap, s3].forEach(function (x) { x.disabled = !isOwner() || !canWrite(); });
-    s3.onclick = async function () { var r = await api("/tenant/update", { method: "POST", body: { voice: { mode: mode.value, model: model.value, voice: vc.value }, voiceSecondsCap: Math.max(0, +cap.value) * 60 } }); m3.textContent = r.ok ? "Saved." : "Could not save."; m3.className = r.ok ? "okc" : "err"; };
+    var model = el("select"); [["", "Recommended (fastest, kept up to date by Lara Estate)"], ["gemini-2.5-flash-native-audio-preview-12-2025", "Older model (slower, needs more care)"]].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; if ((vo.model || "") === o[0]) x.selected = true; model.appendChild(x); }); var vc = el("select"); ["Aoede", "Kore", "Leda", "Zephyr", "Puck", "Charon", "Fenrir", "Orus"].forEach(function (n) { var x = el("option", "", n); x.value = n; if ((vo.voice || "Aoede") === n) x.selected = true; vc.appendChild(x); });
+    var cap = el("input"); cap.type = "number"; cap.min = 1; cap.value = Math.round(t.keys.voice_seconds_cap / 60); var s3 = el("button", "btn f", "Save voice settings"), m3 = el("span", "note"); m3.style.marginInlineStart = "12px"; [mode, model, vc, cap, s3].forEach(function (x) { x.disabled = !isOwner() || !canWrite(); });
+    s3.onclick = async function () { var r = await api("/tenant/update", { method: "POST", body: { voice: { mode: mode.value, model: model.value, voice: vc.value }, voiceSecondsCap: Math.max(1, +cap.value || 30) * 60 } }); m3.textContent = r.ok ? "Saved." : "Could not save."; m3.className = r.ok ? "okc" : "err"; };
     vm.append(field("Mode", mode), field("Live model", model), field("Lara's voice", vc), field("Daily voice minutes allowed (calls stop when reached)", cap), s3, m3, el("p", "note", "Used today: " + mins(t.usage.voice_seconds) + " min. These minutes are measured by Lara Estate; the real charge is on your Google account, so check usage there.")); view.appendChild(vm);
   }
   async function widget() {
@@ -271,10 +273,10 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
       var r = el("tr"); [x.name, x.owner, x.state + (x.tenantStatus === "suspended" ? " (suspended)" : ""), x.state === "trialing" || x.state === "expired" ? fmt(x.trialEndsAt) : "—", x.members + "/" + x.seats, x.week.messages + " msg · " + mins(x.week.voiceSeconds) + " min · " + x.week.pages + " pages", x.keySet ? "set" : "—", x.leads].forEach(function (v) { r.appendChild(el("td", "", v)); });
       var a = el("td"); [["extend_trial", "+24h trial"], ["activate", "Activate"], [x.tenantStatus === "suspended" ? "unsuspend" : "suspend", x.tenantStatus === "suspended" ? "Unsuspend" : "Suspend"]].forEach(function (ac) { var b = el("button", "btn" + (ac[0] === "suspend" ? " d" : ""), ac[1]); b.style.margin = "0 4px 4px 0"; b.onclick = async function () { if (!confirm(ac[1] + " for " + x.name + "?")) return; await api("/admin/action", { method: "POST", noTenant: true, body: { tenant_id: x.id, action: ac[0] } }); render(); }; a.appendChild(b); }); r.appendChild(a); t.appendChild(r);
     }); c.appendChild(t); view.appendChild(c);
-    var au = await api("/admin/audit", { noTenant: true }), ca = el("div", "card"); ca.appendChild(el("h3", "", "Audit log (latest 200)")); ca.appendChild(table(["When", "Role", "Action", "Detail"], au.map(function (a) { return { cells: [fmt(a.at), a.actor_role, a.action, JSON.stringify(a.detail)] }; }))); view.appendChild(ca);
+    var au = await api("/admin/audit", { noTenant: true }), ca = el("div", "card"); ca.appendChild(el("h3", "", "Audit log (latest 200)")); ca.appendChild(table(["When", "Customer", "Role", "Action", "Detail"], au.map(function (a) { return { cells: [fmt(a.at), a.customer || "—", a.actor_role, a.action, a.detail && Object.keys(a.detail).length ? JSON.stringify(a.detail) : ""] }; }))); view.appendChild(ca);
   }
   var VIEWS = { overview: overview, interactions: function () { return interactions(); }, leads: function () { return leads(); }, projects: projects, knowledge: knowledge, missed: function () { return missed(); }, team: team, voice: voice, widget: widget, usage: usage, account: account, admin: admin };
-  function render() { if (!S.me) return; view.textContent = ""; Promise.resolve(VIEWS[S.tab]()).catch(function (e) { if (e.message !== "signed_out") view.appendChild(el("p", "err", "Something went wrong: " + e.message)); }); }
+  function render() { if (!S.me) return; RID++; view.textContent = ""; Promise.resolve(VIEWS[S.tab]()).catch(function (e) { if (e.message !== "signed_out") view.appendChild(el("p", "err", "Something went wrong: " + e.message)); }); }
 
   // ---------- boot ----------
   async function boot() {
