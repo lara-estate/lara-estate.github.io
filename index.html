@@ -1,8 +1,12 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lara Estate | AI sales assistant for real-estate websites</title><meta name="description" content="Lara learns your real-estate website from its link, talks to buyers in Egyptian Arabic and English by chat or voice, shows photos and brochures, and hands your sales team ready-to-call leads."><meta property="og:title" content="Lara Estate | AI sales assistant for real-estate websites"><meta property="og:description" content="Lara learns your real-estate website from its link, talks to buyers in Egyptian Arabic and English by chat or voice, shows photos and brochures, and hands your sales team ready-to-call leads."><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="landing.css"><script defer src="landing.js"></script></head><body><header><div class="wrap"><a class="logo" href="index.html"><i></i>Lara Estate</a><nav><a href="index.html#why">Why Lara</a><a href="index.html#how">How it works</a><a href="index.html#business">For your business</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="demo/">Live demo</a></nav><a class="btn f" href="app/">Start free trial</a></div></header><div id="progress" aria-hidden="true"></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lara Estate | AI sales assistant for real-estate websites</title><meta name="description" content="Lara learns your real-estate website from its link, talks to buyers in Egyptian Arabic and English by chat or voice, shows photos and brochures, and hands your sales team ready-to-call leads."><meta property="og:title" content="Lara Estate | AI sales assistant for real-estate websites"><meta property="og:description" content="Lara learns your real-estate website from its link, talks to buyers in Egyptian Arabic and English by chat or voice, shows photos and brochures, and hands your sales team ready-to-call leads."><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="landing.css"><script defer src="landing.js"></script></head><body><header><div class="wrap"><a class="logo" href="index.html"><i></i>Lara Estate</a><nav><a href="index.html#agents">AI agents</a><a href="index.html#why">Why Lara</a><a href="index.html#how">How it works</a><a href="index.html#business">For your business</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="demo/">Live demo</a></nav><a class="btn f" href="app/">Start free trial</a></div></header><div id="loader" aria-hidden="true"><div class="ld-in"><svg class="ld-logo" viewBox="0 0 100 100"><path pathLength="1" d="M50 6L94 50 50 94 6 50z"/><path pathLength="1" d="M50 26L74 50 50 74 26 50z"/></svg><div class="ld-name">LARA <span>ESTATE</span></div><div class="ld-bar"><i></i></div><div class="ld-status"><span id="ldMsg">waking up the agents</span><b id="ldN">0</b></div></div></div>
+<div id="grain" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"><i></i></div><div id="cursorDot" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
 <canvas id="dust" aria-hidden="true"></canvas>
 
 <!-- ============ HERO ============ -->
 <section class="hero2" id="top">
+  <canvas id="silk" aria-hidden="true"></canvas>
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="gridfloor" aria-hidden="true"></div>
   <div class="artifacts" aria-hidden="true">
@@ -16,7 +20,8 @@
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <div class="eyebrow reveal">AI sales assistant · Arabic &amp; English · chat &amp; voice</div>
-      <h1 class="split" data-split>The sales consultant that never sleeps</h1>
+      <h1 class="split" data-split data-gold="2">The sales consultant that never sleeps</h1>
+      <div class="rotator reveal" style="--d:.15s"><span class="rot-k">A team of AI agents that</span> <span class="rot-v" id="rotV">learns your website</span><span class="caret"></span></div>
       <p class="lead reveal" style="--d:.25s">Lara learns your real-estate website from its link, then talks with every buyer in Egyptian Arabic or English. She shows the right project, photos and brochure, and hands your sales team leads that are ready to call.</p>
       <div class="cta reveal" style="--d:.4s"><a class="btn f magnetic" href="app/"><span>Start your 48-hour free trial</span></a><a class="btn magnetic" href="demo/"><span>Talk to Lara on the demo</span></a></div>
       <ul class="trust reveal" style="--d:.55s"><li>No credit card</li><li>One line of code</li><li>You control the AI cost</li></ul>
@@ -30,13 +35,49 @@
           <div class="chat-body" id="heroChatBody"></div>
         </div>
       </div>
-      <div class="chip c1">Egyptian Arabic · English</div><div class="chip c2">Lead saved ✓</div><div class="chip c3">Voice &amp; chat</div>
+      <div class="chip c1">Egyptian Arabic · English</div><div class="chip c2">Lead saved ✓</div>
+      <div class="trace" aria-hidden="true"><div class="tr-h"><span class="tr-dot"></span>agents at work</div><div class="tr-b" id="heroTrace"></div></div>
     </div>
   </div>
   <a class="scrollcue" href="#why" aria-label="Scroll"><span></span></a>
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="track"><span>Arabic &amp; English</span><span>Chat &amp; voice calls</span><span>Photos on screen</span><span>Brochures &amp; unit tables</span><span>Live project tours</span><span>Ready-to-call leads</span><span>Analytics &amp; recordings</span><span>Your own Gemini key</span><span>Arabic &amp; English</span><span>Chat &amp; voice calls</span><span>Photos on screen</span><span>Brochures &amp; unit tables</span><span>Live project tours</span><span>Ready-to-call leads</span><span>Analytics &amp; recordings</span><span>Your own Gemini key</span></div></div>
+
+<!-- ============ AGENTS ============ -->
+<section id="agents" class="agents">
+  <div class="wrap">
+    <div class="sec-h center"><div class="eyebrow reveal">Agentic AI</div><h2 class="reveal">One assistant on your website.<br><span class="gold">Seven AI agents</span> working behind her.</h2><p class="reveal">Visitors meet Lara. Behind her, specialised agents learn your site, talk, show, sell and protect, each with its own job and its own tools. Pick an agent to watch it work.</p></div>
+    <div class="ag-grid">
+      <div class="ag-orbit reveal" id="agOrbit">
+        <canvas id="agNet" aria-hidden="true"></canvas>
+        <div class="ag-core" aria-hidden="true"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><div class="core-in"><b>Lara</b><small>orchestrator</small></div></div>
+        <button class="ag-node" data-ag="0" aria-label="Scout agent"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>Scout</span></button>
+        <button class="ag-node" data-ag="1" aria-label="Concierge agent"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 10h8"/></svg><span>Concierge</span></button>
+        <button class="ag-node" data-ag="2" aria-label="Voice agent"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span>Voice</span></button>
+        <button class="ag-node" data-ag="3" aria-label="Curator agent"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-4-7 7"/></svg><span>Curator</span></button>
+        <button class="ag-node" data-ag="4" aria-label="Closer agent"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 6a2 2 0 012-2"/></svg><span>Closer</span></button>
+        <button class="ag-node" data-ag="5" aria-label="Analyst agent"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analyst</span></button>
+        <button class="ag-node" data-ag="6" aria-label="Guardian agent"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Guardian</span></button>
+      </div>
+      <div class="ag-panel reveal" style="--d:.15s">
+        <div class="ag-info" id="agInfo"><div class="ag-k" id="agK">Agent 01 · learns</div><h3 id="agName">Scout</h3><p id="agDesc"></p><div class="ag-tools" id="agTools"></div></div>
+        <div class="ag-console"><div class="con-h"><i></i><i></i><i></i><span>agent trace</span><em>example run · demo site</em></div><div class="con-b" id="agLog"></div></div>
+        <div class="ag-bar"><i id="agProg"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FACTS ============ -->
+<section class="facts" aria-label="Lara in numbers">
+  <div class="wrap facts-grid">
+    <div class="fact reveal"><b data-count="7">0</b><span>specialised AI agents</span></div>
+    <div class="fact reveal" style="--d:.1s"><b data-count="2">0</b><span>languages: Egyptian Arabic &amp; English</span></div>
+    <div class="fact reveal" style="--d:.2s"><b data-count="1">0</b><span>line of code to install</span></div>
+    <div class="fact reveal" style="--d:.3s"><b data-count="48" data-suf="h">0</b><span>free trial, everything on</span></div>
+  </div>
+</section>
 
 <!-- ============ WHY ============ -->
 <section id="why" class="why">
@@ -175,6 +216,7 @@
 <!-- ============ FINAL CTA ============ -->
 <section class="final">
   <div class="aurora" aria-hidden="true"><i></i><i></i></div>
+  <div class="vorb reveal" aria-hidden="true"><canvas id="vorb"></canvas><div class="vorb-core"><b>L</b></div></div>
   <div class="wrap center"><h2 class="reveal">Let your website start selling while you sleep</h2><p class="reveal" style="margin:16px auto 34px;max-width:56ch;color:#d4cdbf">Start the 48-hour free trial, paste your link, and watch Lara learn your projects.</p>
     <div class="cta reveal" style="justify-content:center"><a class="btn f magnetic" href="app/"><span>Start your free trial</span></a><a class="btn magnetic" href="pricing.html"><span>See pricing</span></a></div></div>
 </section>
