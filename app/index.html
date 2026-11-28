@@ -1,13 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src https: data: blob:; media-src https: blob:; connect-src https://hnxekipminodtplxhhvr.supabase.co; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Lara Estate</title>
 <style>
 :root{--bg:#0b0b0c;--p:#141416;--p2:#1b1b1e;--ln:rgba(201,169,106,.22);--a:#c9a96a;--a2:#e3cf9f;--tx:#ece7dd;--mu:#9d968a;--ok:#6fbf8b;--bad:#d8776b;--warn:#e0b25a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 "Montserrat","Segoe UI",Arial,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}a{color:var(--a2)}
-.top{display:flex;align-items:center;gap:16px;padding:10px 22px;border-bottom:1px solid var(--ln);background:#0e0e10;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.top{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--ln);background:#0e0e10;position:sticky;top:0;z-index:5;flex-wrap:wrap}
 .logo{font-family:Georgia,serif;font-size:18px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}.logo i{display:inline-block;width:14px;height:14px;border:1px solid var(--a);transform:rotate(45deg);margin-inline-end:10px;vertical-align:-1px}
-nav{display:flex;gap:2px;flex-wrap:wrap}nav button{background:none;border:0;padding:8px 9px;border-radius:8px;cursor:pointer;color:var(--mu)}nav button.on,nav button:hover{background:var(--p2);color:var(--a2)}
+nav{display:flex;gap:2px;flex-wrap:wrap}nav button{background:none;border:0;padding:8px 6px;font-size:13px;border-radius:8px;cursor:pointer;color:var(--mu)}nav button.on,nav button:hover{background:var(--p2);color:var(--a2)}
 .sp{flex:1}.tag{font-size:11px;border:1px solid var(--ln);border-radius:20px;padding:2px 10px;color:var(--a2)}
 main{padding:22px;max-width:1280px;margin:0 auto}
 h1{font-family:Georgia,serif;font-weight:500;font-size:26px;margin:0 0 4px}.sub{color:var(--mu);margin:0 0 20px}
@@ -38,7 +40,7 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
 .tree li{margin:2px 0}.tree{margin:0;padding-inline-start:18px;color:var(--mu)}.tree b{color:var(--tx);font-weight:500}
 </style></head><body>
 <div id="root"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script>
 (function () {
@@ -105,7 +107,7 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
   }
 
   // ---------- shell ----------
-  var TABS = [["overview", "Overview"], ["interactions", "Interactions"], ["leads", "Leads"], ["projects", "Projects"], ["knowledge", "Knowledge"], ["missed", "Missed questions"], ["team", "Team"], ["voice", "Voice"], ["widget", "Widget"], ["usage", "Usage"]];
+  var TABS = [["overview", "Overview"], ["interactions", "Interactions"], ["leads", "Leads"], ["projects", "Projects"], ["knowledge", "Knowledge"], ["missed", "Missed questions"], ["security", "Security"], ["team", "Team"], ["voice", "Voice"], ["widget", "Widget"], ["usage", "Usage"]];
   function shell() {
     root.textContent = ""; var top = el("div", "top"); var lg = el("div", "logo"); lg.append(el("i"), document.createTextNode("Lara Estate")); top.appendChild(lg);
     var nav = el("nav"); var tabs = TABS.slice(); if (S.me.platformAdmin) tabs.push(["admin", "Admin"]);
@@ -145,17 +147,23 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
     days.forEach(function (d) { var b = el("div"); b.style.height = Math.max(2, (d[1].conversations / max) * 100) + "%"; b.title = d[0] + ": " + d[1].conversations + " conversations, " + d[1].leads + " leads"; b.appendChild(el("span", "", d[0].slice(8))); bars.appendChild(b); }); c1.appendChild(bars);
     var c2 = el("div", "card"); c2.appendChild(el("h3", "", "Most asked about projects")); c2.appendChild(s.byProject.length ? table(["Project", "Conversations"], s.byProject.map(function (p) { return { cells: [p.name, p.n] }; })) : el("p", "note", s.conversations ? "No conversation has mentioned a specific project yet." : "No conversations yet. Learn your website (Knowledge) and install the widget (Widget)."));
     sp.append(c1, c2); view.appendChild(sp);
+    if (s.security && s.security.events24h) { var ac = el("div", "card"); ac.style.borderColor = "var(--warn)"; ac.appendChild(el("h3", "", "Security alert")); ac.appendChild(el("p", "", s.security.events24h + " suspicious event" + (s.security.events24h > 1 ? "s" : "") + " in the last 24 hours" + (s.security.autoBlocks24h ? ", " + s.security.autoBlocks24h + " address" + (s.security.autoBlocks24h > 1 ? "es" : "") + " blocked automatically" : "") + ".")); var ab = el("button", "btn", "Review in Security"); ab.onclick = function () { S.tab = "security"; shell(); render(); }; ac.appendChild(ab); view.insertBefore(ac, view.children[2] || null); }
   }
+  var vis = function (v) { v = v || {}; var t = [v.browser, v.os, v.device].filter(function (x) { return x && x !== "Unknown" && x !== "unknown"; }).join(" · "); return (t || "—") + (v.country ? " · " + v.country : ""); };
+  var KIND = { rate_limit: "Too many requests", flood: "Flood of requests", origin_denied: "Used from a website that is not yours", blocked_attempt: "Tried again while blocked", auto_block: "Blocked automatically", manual_block: "Blocked by you", unblock: "Unblocked by you" };
   async function interactions(page, size, q) {
     page = page || 1; size = size || 25; q = q || ""; view.textContent = ""; head("Interactions", "Every chat and call with Lara. Open one to read it, and to listen to a call.");
     var bar = el("div", "bar"), qi = el("input"); qi.placeholder = "Search in messages…"; qi.value = q; var go = el("button", "btn", "Search"); go.onclick = function () { interactions(1, size, qi.value); }; qi.onkeydown = function (e) { if (e.key === "Enter") go.click(); }; bar.append(qi, go); view.appendChild(bar);
     var r = await api("/conversations?page=" + page + "&size=" + size + "&q=" + encodeURIComponent(q)), c = el("div", "card");
-    c.appendChild(table(["Started", "First message", "Lang", "Call", "Projects", "Lead"], r.rows.map(function (x) { var ch = el("span"); (x.projects || []).forEach(function (p) { ch.appendChild(el("span", "chip", p)); }); return { key: x.id, cells: [fmt(x.startedAt), x.first, x.lang, x.call ? "☎ " + (x.call.seconds != null ? Math.floor(x.call.seconds / 60) + ":" + String(x.call.seconds % 60).padStart(2, "0") : "voice") : "", ch, x.lead || ""] }; }), openConv));
+    c.appendChild(table(["Started", "First message", "Lang", "Visitor", "Address", "Call", "Projects", "Lead"], r.rows.map(function (x) { var ch = el("span"); (x.projects || []).forEach(function (p) { ch.appendChild(el("span", "chip", p)); }); return { key: x.id, cells: [fmt(x.startedAt), x.first, x.lang, vis(x.visitor), (x.visitor && x.visitor.ip) || "—", x.call ? "☎ " + (x.call.seconds != null ? Math.floor(x.call.seconds / 60) + ":" + String(x.call.seconds % 60).padStart(2, "0") : "voice") : "", ch, x.lead || ""] }; }), openConv));
     if (!r.rows.length) c.appendChild(el("p", "note", "No conversations yet.")); pager(c, r, function (p, s) { interactions(p, s || size, q); }); view.appendChild(c);
   }
   async function openConv(id) {
     var d = await api("/conversations/" + id); view.textContent = ""; head("Conversation", fmt(d.startedAt) + " · " + d.lang + " · " + d.messages.length + " messages" + (d.lead ? " · lead " + d.lead : ""));
     var back = el("button", "btn", "← Back"); back.onclick = function () { interactions(); }; view.appendChild(back);
+    var vc = el("div", "card"); vc.style.marginTop = "14px"; var vv = d.visitor || {}; vc.appendChild(el("h3", "", "Visitor")); vc.appendChild(el("p", "", vis(vv) + " · address " + (vv.ip || "—"))); if (vv.ua) vc.appendChild(el("p", "note", vv.ua));
+    if (vv.ip && isOwner()) { var bb = el("button", "btn d", "Block this address for 24 hours"), bm = el("span", "note"); bm.style.marginInlineStart = "12px"; bb.onclick = async function () { if (!confirm("Block " + vv.ip + " for 24 hours? That visitor will not be able to use Lara on your website.")) return; var r = await api("/security/block", { method: "POST", body: { ip: vv.ip, hours: 24, reason: "Blocked from a conversation" } }); bm.className = r.ok ? "okc" : "err"; bm.textContent = r.ok ? "Blocked. See the Security tab." : "Could not block."; }; vc.append(bb, bm); }
+    view.appendChild(vc);
     if (d.call && d.call.files.length) {
       var rc = el("div", "card"); rc.style.marginTop = "14px"; rc.appendChild(el("h3", "", "Call recording · " + Math.floor(d.call.seconds / 60) + ":" + String(d.call.seconds % 60).padStart(2, "0")));
       d.call.files.forEach(function (f, i) { var row = el("div", "bar"), au = el("audio"); au.controls = true; au.preload = "none"; au.style.flex = "1"; var load = el("button", "btn", "Load part " + (i + 1) + " (" + f.seconds + "s)");
@@ -212,6 +220,22 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
     var tc = el("div", "card"); tc.appendChild(el("h3", "", "Site tree (titles only: what Lara scans first)")); var ul = el("ul", "tree");
     k.tree.filter(function (p) { return p.lang === "en" || k.site.langs.length === 1; }).forEach(function (p) { var li = el("li"); li.append(el("b", "", p.title || p.url), el("span", "", "  [" + p.kind + (p.project ? " · " + p.project : "") + "]")); var u2 = el("ul", "tree"); p.headings.slice(0, 10).forEach(function (h) { u2.appendChild(el("li", "", "H" + h.level + " " + h.text)); }); li.appendChild(u2); ul.appendChild(li); });
     tc.appendChild(ul); view.appendChild(tc);
+  }
+  async function security() {
+    head("Security", "Who used Lara on your website, and who was stopped. An address that sends too many requests is blocked automatically. You can also block or unblock any address."); var d = await api("/security");
+    var autos = d.events.filter(function (e) { return e.kind === "auto_block" && Date.parse(e.at) > Date.now() - 86400e3; }).length;
+    view.appendChild(kpis([["Events, last 24h", d.events24h], ["Addresses blocked now", d.blocked.length], ["Automatic blocks, 24h", autos]]));
+    var how = el("div", "card"); how.appendChild(el("h3", "", "How Lara protects your website and your Gemini key")); var ul = el("ul", "tree");
+    ["Only the websites you list in the Widget tab can use Lara.", "Each visitor address is limited: no more than 15 requests every 10 seconds, 40 messages per 10 minutes and 400 per day. Voice calls: 10 starts per 10 minutes and 15 per day.", "Eight limit violations in 10 minutes block the address: 1 hour the first time, 24 hours if it repeats.", "Your daily message cap and daily voice minutes (Widget and Voice tabs) stop any bill running away.", "The Gemini key lives only on the server. Visitors get a one-use voice pass that expires in minutes."].forEach(function (t) { ul.appendChild(el("li", "", t)); });
+    how.appendChild(ul); view.appendChild(how);
+    var cb = el("div", "card"); cb.appendChild(el("h3", "", "Blocked addresses"));
+    cb.appendChild(d.blocked.length ? table(["Address", "Why", "Since", "Until", ""], d.blocked.map(function (b) { var u = el("button", "btn", "Unblock"); u.disabled = !isOwner(); u.onclick = async function () { u.disabled = true; await api("/security/unblock", { method: "POST", body: { id: b.id } }); render(); }; return { cells: [b.ip, b.reason, fmt(b.created_at), b.until ? fmt(b.until) : "until you remove it", u] }; })) : el("p", "note", "No blocked addresses."));
+    var f = el("div", "bar"); f.style.marginTop = "14px"; var ip = el("input"); ip.placeholder = "Address to block, e.g. 41.45.10.20"; var dur = el("select"); [["1", "1 hour"], ["24", "24 hours"], ["168", "7 days"], ["0", "Until I remove it"]].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; dur.appendChild(x); }); dur.value = "24"; var go = el("button", "btn f", "Block"), m = el("span", "note"); [ip, dur, go].forEach(function (x) { x.disabled = !isOwner() || !canWrite(); });
+    go.onclick = async function () { var r = await api("/security/block", { method: "POST", body: { ip: ip.value, hours: +dur.value } }); if (r.error) { m.className = "err"; m.textContent = r.error === "bad_ip" ? "That does not look like an address." : "Could not block: " + r.error; return; } render(); };
+    f.append(ip, dur, go, m); cb.appendChild(f); view.appendChild(cb);
+    var ce = el("div", "card"); ce.appendChild(el("h3", "", "Recent events (kept 30 days)"));
+    ce.appendChild(d.events.length ? table(["When", "Address", "What happened", "Detail", ""], d.events.slice(0, 100).map(function (e) { var b = el("button", "btn", "Block 24h"); b.disabled = !isOwner() || e.kind === "unblock"; b.onclick = async function () { b.disabled = true; await api("/security/block", { method: "POST", body: { ip: e.ip, hours: 24 } }); render(); }; var dt = e.detail && Object.keys(e.detail).length ? Object.keys(e.detail).map(function (k) { return k + ": " + e.detail[k]; }).join(", ") : ""; return { cells: [fmt(e.at), e.ip, KIND[e.kind] || e.kind, dt, b] }; })) : el("p", "note", "Nothing suspicious so far."));
+    view.appendChild(ce);
   }
   async function missed(page, size) {
     page = page || 1; size = size || 25; view.textContent = ""; head("Missed questions", "Questions your website could not answer. Add the answer to your website and Lara will find it next time."); var r = await api("/missed?page=" + page + "&size=" + size), c = el("div", "card");
@@ -290,7 +314,7 @@ ol.steps{margin:8px 0 0;padding-inline-start:20px}ol.steps li{margin:6px 0}
     }); c.appendChild(t); view.appendChild(c);
     var au = await api("/admin/audit", { noTenant: true }), ca = el("div", "card"); ca.appendChild(el("h3", "", "Audit log (latest 200)")); ca.appendChild(table(["When", "Customer", "Role", "Action", "Detail"], au.map(function (a) { return { cells: [fmt(a.at), a.customer || "—", a.actor_role, a.action, a.detail && Object.keys(a.detail).length ? JSON.stringify(a.detail) : ""] }; }))); view.appendChild(ca);
   }
-  var VIEWS = { overview: overview, interactions: function () { return interactions(); }, leads: function () { return leads(); }, projects: projects, knowledge: knowledge, missed: function () { return missed(); }, team: team, voice: voice, widget: widget, usage: usage, account: account, admin: admin };
+  var VIEWS = { overview: overview, interactions: function () { return interactions(); }, leads: function () { return leads(); }, projects: projects, knowledge: knowledge, missed: function () { return missed(); }, security: security, team: team, voice: voice, widget: widget, usage: usage, account: account, admin: admin };
   function render() { if (!S.me) return; RID++; view.textContent = ""; Promise.resolve(VIEWS[S.tab]()).catch(function (e) { if (e.message !== "signed_out") view.appendChild(el("p", "err", "Something went wrong: " + e.message)); }); }
 
   // ---------- boot ----------
