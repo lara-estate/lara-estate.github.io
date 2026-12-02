@@ -1,4 +1,4 @@
-// Real Estate Demo — small enhancements only. The pages are plain HTML (readable by search engines and by Lara's crawler).
+// Real Estate Demo — small enhancements only. The pages are plain HTML (readable by search engines and by Mira's crawler).
 (function () {
   var h = document.querySelector('header.top');
   function sc() { if (h) h.classList.toggle('solid', window.scrollY > 40); }
@@ -19,7 +19,7 @@
   if (kind) kind.addEventListener('change', filter);
   if (go) go.addEventListener('click', function (ev) { ev.preventDefault(); filter(); document.getElementById('projects').scrollIntoView({ behavior: 'smooth' }); });
 
-  // gallery viewer + lightbox. Exposed as window.SiteGallery so an assistant (Lara) can drive it: open(i), next(), prev(), zoom(), close()
+  // gallery viewer + lightbox. Exposed as window.SiteGallery so an assistant (Mira) can drive it: open(i), next(), prev(), zoom(), close()
   var v = document.getElementById('gallery');
   if (v) {
     var thumbs = [].slice.call(v.querySelectorAll('.th')), main = document.getElementById('v-main'), cap = document.getElementById('v-cap'), num = document.getElementById('v-n');

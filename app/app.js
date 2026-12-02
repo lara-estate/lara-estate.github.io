@@ -1,8 +1,8 @@
-/* Lara Estate dashboard. Loaded as a file so the page can forbid inline scripts (CSP). */
+/* Mira Estate dashboard. Loaded as a file so the page can forbid inline scripts (CSP). */
 /* Anti-framing: GitHub Pages cannot send X-Frame-Options / frame-ancestors, so refuse to run inside another page.
    The dashboard is drawn only by this script, so a framed copy stays empty and has nothing to click. */
 if (window.top !== window.self) {
-  document.documentElement.innerHTML = "<body style='background:#0b0b0c;color:#ece7dd;font:15px sans-serif;padding:40px'>For your security the Lara Estate dashboard only opens in its own tab.</body>";
+  document.documentElement.innerHTML = "<body style='background:#0b0b0c;color:#ece7dd;font:15px sans-serif;padding:40px'>For your security the Mira Estate dashboard only opens in its own tab.</body>";
   try { window.top.location.replace(window.location.href); } catch (e) { /* cross-origin parent: stay empty */ }
   throw new Error("framed");
 }
@@ -10,11 +10,11 @@ if (window.top !== window.self) {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  var root = $("#root"), L = window.LARA, sb = window.supabase.createClient(L.url, L.anon, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  var root = $("#root"), L = window.MIRA, sb = window.supabase.createClient(L.url, L.anon, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   var RID = 0, S = { session: null, me: null, tid: null, tab: "overview", info: null }, view, bannerEl;
   var fmt = function (d) { if (!d) return "—"; var x = new Date(d); return isNaN(x) ? "—" : x.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); };
   var mins = function (s) { return Math.round((s || 0) / 60); };
-  try { var inv = new URL(location.href).searchParams.get("invite"); if (inv) sessionStorage.setItem("lara-invite", inv); } catch (e) { /* no storage */ }
+  try { var inv = new URL(location.href).searchParams.get("invite"); if (inv) sessionStorage.setItem("mira-invite", inv); } catch (e) { /* no storage */ }
 
   // ---------- API ----------
   async function api(path, opt) {
@@ -32,7 +32,7 @@ if (window.top !== window.self) {
 
   // ---------- auth screens ----------
   function showAuth(msg, mode) {
-    root.textContent = ""; var box = el("div", "auth"), c = el("div", "card"); var lg = el("div", "logo"); lg.append(el("i"), document.createTextNode("Lara Estate")); lg.style.marginBottom = "6px";
+    root.textContent = ""; var box = el("div", "auth"), c = el("div", "card"); var lg = el("div", "logo"); lg.append(el("i"), document.createTextNode("Mira Estate")); lg.style.marginBottom = "6px";
     c.append(lg, el("p", "sub", "AI sales assistant for real-estate websites. 48-hour free trial."));
     var tabs = el("div", "tabs"), bIn = el("button", "btn" + (mode !== "up" ? " f" : ""), "Sign in"), bUp = el("button", "btn" + (mode === "up" ? " f" : ""), "Create account"); tabs.append(bIn, bUp); c.appendChild(tabs);
     bIn.onclick = function () { showAuth("", "in"); }; bUp.onclick = function () { showAuth("", "up"); };
@@ -48,7 +48,7 @@ if (window.top !== window.self) {
         if (mode === "up") {
           if (name.value.trim().length < 2) throw new Error("Please enter your company name.");
           var r = await sb.auth.signUp({ email: email.value.trim(), password: pw.value, options: { data: { full_name: name.value.trim() }, emailRedirectTo: location.origin + location.pathname } });
-          if (r.error) throw r.error; sessionStorage.setItem("lara-company", name.value.trim());
+          if (r.error) throw r.error; sessionStorage.setItem("mira-company", name.value.trim());
           if (!r.data.session) { m.className = "okc"; m.textContent = "Check your email and confirm your address, then sign in."; go.disabled = false; return; }
         } else { var r2 = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pw.value }); if (r2.error) throw r2.error; }
         boot();
@@ -64,19 +64,19 @@ if (window.top !== window.self) {
   }
   function showOnboarding() {
     root.textContent = ""; var box = el("div", "auth"), c = el("div", "card"); c.append(el("h1", "", "Name your company"), el("p", "sub", "This creates your workspace and starts your 48-hour free trial. You get one website per subscription."));
-    var name = el("input"); name.placeholder = "Company name"; name.value = sessionStorage.getItem("lara-company") || ""; var go = el("button", "btn f", "Start my free trial"), m = el("p", "note", "");
-    go.onclick = async function () { go.disabled = true; m.textContent = ""; var r = await api("/signup", { method: "POST", body: { name: name.value }, noTenant: true }); if (r.error) { m.className = "err"; m.textContent = r.error === "trial_already_used" ? "This account already used its free trial." : "Please enter a valid company name."; go.disabled = false; return; } sessionStorage.removeItem("lara-company"); boot(); };
+    var name = el("input"); name.placeholder = "Company name"; name.value = sessionStorage.getItem("mira-company") || ""; var go = el("button", "btn f", "Start my free trial"), m = el("p", "note", "");
+    go.onclick = async function () { go.disabled = true; m.textContent = ""; var r = await api("/signup", { method: "POST", body: { name: name.value }, noTenant: true }); if (r.error) { m.className = "err"; m.textContent = r.error === "trial_already_used" ? "This account already used its free trial." : "Please enter a valid company name."; go.disabled = false; return; } sessionStorage.removeItem("mira-company"); boot(); };
     c.append(name, go, m); box.appendChild(c); root.appendChild(box); name.focus();
   }
 
   // ---------- shell ----------
   var TABS = [["overview", "Overview"], ["analytics", "Analytics"], ["interactions", "Interactions"], ["leads", "Leads"], ["projects", "Projects"], ["knowledge", "Knowledge"], ["missed", "Missed questions"], ["security", "Security"], ["team", "Team"], ["voice", "Voice"], ["widget", "Widget"], ["usage", "Usage"]];
   function shell() {
-    root.textContent = ""; var top = el("div", "top"); var lg = el("div", "logo"); lg.append(el("i"), document.createTextNode("Lara Estate")); top.appendChild(lg);
+    root.textContent = ""; var top = el("div", "top"); var lg = el("div", "logo"); lg.append(el("i"), document.createTextNode("Mira Estate")); top.appendChild(lg);
     var nav = el("nav"); var tabs = TABS.slice(); if (S.me.platformAdmin) tabs.push(["admin", "Admin"]);
     tabs.forEach(function (t) { var b = el("button", S.tab === t[0] ? "on" : "", t[1]); b.onclick = function () { S.tab = t[0]; Guide.onTab(t[0]); shell(); render(); }; nav.appendChild(b); });
     top.append(nav, el("div", "sp"));
-    if (S.me.tenants.length > 1) { var sel = el("select"); S.me.tenants.forEach(function (t) { var o = el("option", "", t.name); o.value = t.id; if (t.id === S.tid) o.selected = true; sel.appendChild(o); }); sel.onchange = function () { S.tid = sel.value; localStorage.setItem("lara-tid", S.tid); shell(); render(); }; top.appendChild(sel); }
+    if (S.me.tenants.length > 1) { var sel = el("select"); S.me.tenants.forEach(function (t) { var o = el("option", "", t.name); o.value = t.id; if (t.id === S.tid) o.selected = true; sel.appendChild(o); }); sel.onchange = function () { S.tid = sel.value; localStorage.setItem("mira-tid", S.tid); shell(); render(); }; top.appendChild(sel); }
     else if (tenant()) top.appendChild(el("span", "tag", tenant().name));
     if (tenant()) top.appendChild(Guide.topButton(top));
     var acc = el("button", "btn", S.me.user.email); acc.onclick = function () { S.tab = "account"; shell(); render(); }; top.appendChild(acc);
@@ -85,9 +85,9 @@ if (window.top !== window.self) {
   function banner() {
     var t = tenant(); bannerEl.textContent = ""; bannerEl.className = ""; if (!t) return;
     if (t.state === "trialing") { var ms = Date.parse(t.trial_ends_at) - Date.now(), h = Math.max(0, Math.floor(ms / 3600e3)), m = Math.max(0, Math.floor((ms % 3600e3) / 60e3)); bannerEl.className = "banner trial"; bannerEl.textContent = "Free trial: " + h + "h " + m + "m left. Everything is on. Subscription options are coming soon."; }
-    else if (t.state === "expired") { bannerEl.className = "banner bad"; bannerEl.textContent = "Your free trial has ended. Lara is paused on your website and this dashboard is read-only. Your data is kept for 30 days."; }
-    else if (t.state === "suspended") { bannerEl.className = "banner bad"; bannerEl.textContent = "This account is suspended. Please contact the Lara Estate team."; }
-    else if (t.state === "past_due") { bannerEl.className = "banner bad"; bannerEl.textContent = "Payment is overdue. Please update it to keep Lara running."; }
+    else if (t.state === "expired") { bannerEl.className = "banner bad"; bannerEl.textContent = "Your free trial has ended. Mira is paused on your website and this dashboard is read-only. Your data is kept for 30 days."; }
+    else if (t.state === "suspended") { bannerEl.className = "banner bad"; bannerEl.textContent = "This account is suspended. Please contact the Mira Estate team."; }
+    else if (t.state === "past_due") { bannerEl.className = "banner bad"; bannerEl.textContent = "Payment is overdue. Please update it to keep Mira running."; }
   }
   function head(t, s) { view.append(el("h1", "", t), el("p", "sub", s || "")); }
   function pager(box, r, go) {
@@ -119,13 +119,13 @@ if (window.top !== window.self) {
   var pairs = function (o) { return Object.keys(o || {}).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); };
   var dd = function (r) { return r.day.slice(5); };
   async function analytics(days) {
-    days = days || 30; view.textContent = ""; head("Analytics", "How visitors use Lara on your website. Numbers cover the last " + days + " days.");
+    days = days || 30; view.textContent = ""; head("Analytics", "How visitors use Mira on your website. Numbers cover the last " + days + " days.");
     var bar = el("div", "bar"), sel = el("select"); [7, 30, 90].forEach(function (n) { var o = el("option", "", "Last " + n + " days"); o.value = n; if (n === days) o.selected = true; sel.appendChild(o); }); sel.onchange = function () { analytics(+sel.value); }; bar.appendChild(sel); view.appendChild(bar);
     var d = await api("/analytics?days=" + days); if (d.error) { view.appendChild(el("p", "err", "Could not load analytics.")); return; }
     var t = d.totals, pct = function (a, b) { return b ? Math.round((a / b) * 100) + "%" : "—"; };
     view.appendChild(kpis([["Conversations", t.conversations], ["Visitors (addresses)", t.visitors], ["Leads", t.leads], ["Lead rate", pct(t.leads, t.conversations)], ["Messages", t.messages], ["Messages per chat", t.conversations ? (t.messages / t.conversations).toFixed(1) : "—"], ["Voice calls", t.voice_conversations], ["Voice minutes", Math.round(t.voice_seconds / 60)], ["Questions missed", t.missed]]));
     var c1 = el("div", "card"); c1.appendChild(el("h3", "", "Conversations and leads per day")); var lg = el("div", "lg"); lg.innerHTML = ""; var l1 = el("span"), b1 = el("b"); b1.style.background = "var(--a)"; l1.append(b1, document.createTextNode("Conversations")); var l2 = el("span"), b2 = el("b"); b2.style.background = "var(--ok)"; l2.append(b2, document.createTextNode("Leads")); lg.append(l1, l2); c1.appendChild(lg); c1.appendChild(colChart(d.daily, [{ k: "conversations", name: "conversations" }, { k: "leads", cls: "b2", name: "leads" }], dd)); view.appendChild(c1);
-    var sp = el("div", "split"), c2 = el("div", "card"); c2.appendChild(el("h3", "", "When visitors talk to Lara (your local time)")); var off = Math.round(-new Date().getTimezoneOffset() / 60), hrs = []; for (var h = 0; h < 24; h++) hrs.push({ day: String(h).padStart(2, "0"), n: 0 }); Object.keys(d.hours).forEach(function (h0) { hrs[(((+h0 + off) % 24) + 24) % 24].n = d.hours[h0]; }); c2.appendChild(colChart(hrs.map(function (x) { return { day: "0-" + x.day, n: x.n }; }), [{ k: "n", name: "conversations" }], function (r) { return r.day.slice(2) + ":00"; }));
+    var sp = el("div", "split"), c2 = el("div", "card"); c2.appendChild(el("h3", "", "When visitors talk to Mira (your local time)")); var off = Math.round(-new Date().getTimezoneOffset() / 60), hrs = []; for (var h = 0; h < 24; h++) hrs.push({ day: String(h).padStart(2, "0"), n: 0 }); Object.keys(d.hours).forEach(function (h0) { hrs[(((+h0 + off) % 24) + 24) % 24].n = d.hours[h0]; }); c2.appendChild(colChart(hrs.map(function (x) { return { day: "0-" + x.day, n: x.n }; }), [{ k: "n", name: "conversations" }], function (r) { return r.day.slice(2) + ":00"; }));
     var c3 = el("div", "card"); c3.appendChild(el("h3", "", "Voice minutes per day")); c3.appendChild(colChart(d.daily.map(function (r) { return { day: r.day, m: Math.round(r.voice_seconds / 60) }; }), [{ k: "m", name: "minutes" }], dd)); sp.append(c2, c3); view.appendChild(sp);
     var sp2 = el("div", "split"), c4 = el("div", "card"); c4.appendChild(el("h3", "", "From first visit to lead")); c4.appendChild(hbars([["Opened a conversation", d.funnel.visitors], ["Really talked (4+ messages)", d.funnel.engaged], ["Left their details (lead)", d.funnel.leads]]));
     var c5 = el("div", "card"); c5.appendChild(el("h3", "", "Most asked about projects")); c5.appendChild(hbars(d.projects.map(function (p) { return [p.name, p.n]; }))); sp2.append(c4, c5); view.appendChild(sp2);
@@ -133,7 +133,7 @@ if (window.top !== window.self) {
     var c7 = el("div", "card"); c7.appendChild(el("h3", "", "Pages where chats started")); c7.appendChild(hbars(d.pages.map(function (p) { return [p.path || "/", p.n]; }))); c7.appendChild(el("h3", "", "Questions your website could not answer")); c7.lastChild.style.marginTop = "18px"; c7.appendChild(hbars(d.questions.map(function (q) { return [q.q, q.n]; }))); sp3.append(c6, c7); view.appendChild(sp3);
   }
   async function overview() {
-    head("Overview", "What Lara did on your website."); var s = await api("/stats"); view.appendChild(kpis([["Conversations", s.conversations], ["Messages", s.messages], ["Leads", s.leads], ["Lead rate", s.conversion + "%"], ["Open missed questions", s.missed]]));
+    head("Overview", "What Mira did on your website."); var s = await api("/stats"); view.appendChild(kpis([["Conversations", s.conversations], ["Messages", s.messages], ["Leads", s.leads], ["Lead rate", s.conversion + "%"], ["Open missed questions", s.missed]]));
     var sp = el("div", "split"), c1 = el("div", "card"); c1.appendChild(el("h3", "", "Last 14 days"));
     var days = Object.entries(s.days), max = Math.max.apply(null, [1].concat(days.map(function (d) { return d[1].conversations; }))), bars = el("div", "bars"); bars.style.marginBottom = "22px";
     days.forEach(function (d) { var b = el("div"); b.style.height = Math.max(2, (d[1].conversations / max) * 100) + "%"; b.title = d[0] + ": " + d[1].conversations + " conversations, " + d[1].leads + " leads"; b.appendChild(el("span", "", d[0].slice(8))); bars.appendChild(b); }); c1.appendChild(bars);
@@ -144,7 +144,7 @@ if (window.top !== window.self) {
   var vis = function (v) { v = v || {}; var t = [v.browser, v.os, v.device].filter(function (x) { return x && x !== "Unknown" && x !== "unknown"; }).join(" · "); return (t || "—") + (v.country ? " · " + v.country : ""); };
   var KIND = { rate_limit: "Too many requests", flood: "Flood of requests", origin_denied: "Used from a website that is not yours", blocked_attempt: "Tried again while blocked", auto_block: "Blocked automatically", manual_block: "Blocked by you", unblock: "Unblocked by you", alert_email: "Alert email to the owner" };
   async function interactions(page, size, q) {
-    page = page || 1; size = size || 25; q = q || ""; view.textContent = ""; head("Interactions", "Every chat and call with Lara. Open one to read it, and to listen to a call.");
+    page = page || 1; size = size || 25; q = q || ""; view.textContent = ""; head("Interactions", "Every chat and call with Mira. Open one to read it, and to listen to a call.");
     var bar = el("div", "bar"), qi = el("input"); qi.placeholder = "Search in messages…"; qi.value = q; var go = el("button", "btn", "Search"); go.onclick = function () { interactions(1, size, qi.value); }; qi.onkeydown = function (e) { if (e.key === "Enter") go.click(); }; bar.append(qi, go); view.appendChild(bar);
     var r = await api("/conversations?page=" + page + "&size=" + size + "&q=" + encodeURIComponent(q)), c = el("div", "card");
     c.appendChild(table(["Started", "First message", "Lang", "Visitor", "Address", "Call", "Projects", "Lead"], r.rows.map(function (x) { var ch = el("span"); (x.projects || []).forEach(function (p) { ch.appendChild(el("span", "chip", p)); }); return { key: x.id, cells: [fmt(x.startedAt), x.first, x.lang, vis(x.visitor), (x.visitor && x.visitor.ip) || "—", x.call ? "☎ " + (x.call.seconds != null ? Math.floor(x.call.seconds / 60) + ":" + String(x.call.seconds % 60).padStart(2, "0") : "voice") : "", ch, x.lead || ""] }; }), openConv));
@@ -154,7 +154,7 @@ if (window.top !== window.self) {
     var d = await api("/conversations/" + id); view.textContent = ""; head("Conversation", fmt(d.startedAt) + " · " + d.lang + " · " + d.messages.length + " messages" + (d.lead ? " · lead " + d.lead : ""));
     var back = el("button", "btn", "← Back"); back.onclick = function () { interactions(); }; view.appendChild(back);
     var vc = el("div", "card"); vc.style.marginTop = "14px"; var vv = d.visitor || {}; vc.appendChild(el("h3", "", "Visitor")); vc.appendChild(el("p", "", vis(vv) + " · address " + (vv.ip || "—"))); if (vv.ua) vc.appendChild(el("p", "note", vv.ua));
-    if (vv.ip && isOwner()) { var bb = el("button", "btn d", "Block this address for 24 hours"), bm = el("span", "note"); bm.style.marginInlineStart = "12px"; bb.onclick = async function () { if (!confirm("Block " + vv.ip + " for 24 hours? That visitor will not be able to use Lara on your website.")) return; var r = await api("/security/block", { method: "POST", body: { ip: vv.ip, hours: 24, reason: "Blocked from a conversation" } }); bm.className = r.ok ? "okc" : "err"; bm.textContent = r.ok ? "Blocked. See the Security tab." : "Could not block."; }; vc.append(bb, bm); }
+    if (vv.ip && isOwner()) { var bb = el("button", "btn d", "Block this address for 24 hours"), bm = el("span", "note"); bm.style.marginInlineStart = "12px"; bb.onclick = async function () { if (!confirm("Block " + vv.ip + " for 24 hours? That visitor will not be able to use Mira on your website.")) return; var r = await api("/security/block", { method: "POST", body: { ip: vv.ip, hours: 24, reason: "Blocked from a conversation" } }); bm.className = r.ok ? "okc" : "err"; bm.textContent = r.ok ? "Blocked. See the Security tab." : "Could not block."; }; vc.append(bb, bm); }
     view.appendChild(vc);
     if (d.call && d.call.files.length) {
       var rc = el("div", "card"); rc.style.marginTop = "14px"; rc.appendChild(el("h3", "", "Call recording · " + Math.floor(d.call.seconds / 60) + ":" + String(d.call.seconds % 60).padStart(2, "0")));
@@ -163,7 +163,7 @@ if (window.top !== window.self) {
       rc.appendChild(el("p", "note", d.call.note)); view.appendChild(rc);
     }
     var c = el("div", "card"); c.style.marginTop = "14px"; var box = el("div", "msgs");
-    d.messages.forEach(function (m) { var b = el("div", "m " + m.role, m.text); b.dir = "auto"; b.appendChild(el("small", "", (m.role === "lara" ? "Lara" : "Visitor") + (m.voice ? " ☎ voice" : "") + " · " + fmt(m.at))); box.appendChild(b); }); c.appendChild(box); view.appendChild(c);
+    d.messages.forEach(function (m) { var b = el("div", "m " + m.role, m.text); b.dir = "auto"; b.appendChild(el("small", "", (m.role === "mira" ? "Mira" : "Visitor") + (m.voice ? " ☎ voice" : "") + " · " + fmt(m.at))); box.appendChild(b); }); c.appendChild(box); view.appendChild(c);
   }
   async function leads(page, size, status, q) {
     page = page || 1; size = size || 25; status = status || ""; q = q || ""; view.textContent = ""; head("Leads", "People who asked your sales team to contact them.");
@@ -183,42 +183,42 @@ if (window.top !== window.self) {
     c.appendChild(t); if (!r.rows.length) c.appendChild(el("p", "note", "No leads yet.")); pager(c, r, function (p, s) { leads(p, s || size, status, q); }); view.appendChild(c);
   }
   async function projects() {
-    head("Projects", "Project cards Lara built from your website. A fact your site does not state stays empty: Lara never invents it."); var list = await api("/projects"), g = el("div", "pc");
+    head("Projects", "Project cards Mira built from your website. A fact your site does not state stays empty: Mira never invents it."); var list = await api("/projects"), g = el("div", "pc");
     list.forEach(function (p) { var c = el("div", "pj"); if (p.hero) { var i = el("img"); i.alt = ""; i.onerror = function () { var alt = (p.images || []).map(function (x) { return x.src || x.url || x; }).filter(function (u) { return typeof u === "string" && u !== p.hero; })[0]; if (alt && !i.dataset.tried) { i.dataset.tried = 1; i.src = alt; } else i.remove(); }; i.src = p.hero; c.appendChild(i); } var b = el("div"), en = p.loc.en || Object.values(p.loc)[0];
       b.append(el("b", "", en.name), el("div", "note", ((en.facts && en.facts.location) || p.cityKey || "—") + " · " + p.kinds.join(", ")), el("p", "", en.tagline || ""), el("div", "note", en.features.length + " features · " + en.units.length + " unit types · " + p.images.length + " photos · languages: " + Object.keys(p.loc).join(", "))); c.appendChild(b); g.appendChild(c); });
     view.appendChild(g); if (!list.length) view.appendChild(el("p", "note", "Nothing yet. Open Knowledge and learn your website."));
   }
   async function knowledge() {
-    head("Knowledge", "Lara learns your website from its link: pages become a tree of titles, searchable passages, project cards and a media catalog."); var t = await api("/tenant"), c = el("div", "card"); c.appendChild(el("h3", "", "Your website"));
+    head("Knowledge", "Mira learns your website from its link: pages become a tree of titles, searchable passages, project cards and a media catalog."); var t = await api("/tenant"), c = el("div", "card"); c.appendChild(el("h3", "", "Your website"));
     var row = el("div", "bar"), u = el("input"); u.value = (t.site && t.site.url) || ""; u.placeholder = "https://www.your-company.com"; u.style.minWidth = "320px"; u.disabled = !canWrite(); var go = el("button", "btn f", "Save & learn my website"), msg = el("span", "note", t.knowledge ? "Last learned: " + fmt(t.knowledge.built_at) : "Not learned yet"); go.disabled = !canWrite();
     go.onclick = async function () {
       go.disabled = true; var s = await api("/tenant/update", { method: "POST", body: { siteUrl: u.value } }); if (s.error) { msg.textContent = s.error === "bad_url" ? "That address does not look right." : "Only the account owner can change this."; msg.className = "err"; go.disabled = false; return; }
       var j = await api("/ingest", { method: "POST" }); if (j.error) { msg.textContent = j.error === "already_running" ? "A scan is already running." : j.error === "subscription_inactive" ? "Your trial has ended." : "Could not start: " + j.error; msg.className = "err"; go.disabled = false; return; } msg.className = "note"; msg.textContent = "Starting…";
-      var lc = el("div", "card live"), lh = el("h3", "", "Lara is reading your website"), lp = el("p", "note", "Starting…"), root = el("div", "gnode root"), ulg = el("ul", "grow"), seen = {}, nshown = 0;
+      var lc = el("div", "card live"), lh = el("h3", "", "Mira is reading your website"), lp = el("p", "note", "Starting…"), root = el("div", "gnode root"), ulg = el("ul", "grow"), seen = {}, nshown = 0;
       root.append(el("i", "dot"), el("b", "", hostOf(u.value)), el("span", "note", "  home of the tree")); lc.append(lh, lp, root, ulg); c.after(lc);
       function depthOf(p) { return Math.min(3, (p.split("?")[0].split("/").filter(Boolean).length)); }
       for (;;) { await new Promise(function (r) { setTimeout(r, 900); }); var st = await api("/jobs/" + j.job); var S = st.stats || {}, L = S.live || [];
         msg.textContent = st.status === "running" ? (S.phase === "rendering" ? "browser · " : "reading · ") + (st.pages || 0) + " pages" : st.status;
         var bi = 0, gap = Math.max(60, Math.min(200, 5000 / Math.max(1, L.length))); L.forEach(function (pg) { if (seen[pg.u]) return; seen[pg.u] = 1; var li = el("li", "gnode"), d = depthOf(pg.u); li.style.marginLeft = (d * 16) + "px"; li.style.animationDelay = Math.min(bi++ * gap, 6000) + "ms"; nshown++;
           li.append(el("i", "dot"), el("b", "", pg.t || pg.u), el("span", "path", "  " + (pg.u === "/" ? "home" : pg.u))); ulg.querySelectorAll(".fresh").forEach(function (x) { x.classList.remove("fresh"); }); li.classList.add("fresh"); ulg.appendChild(li); (function (dl) { setTimeout(function () { lc.scrollTop = lc.scrollHeight; }, dl + 60); })(parseInt(li.style.animationDelay, 10) || 0); });
-        lp.textContent = S.phase === "rendering" ? "This website builds its pages with JavaScript, so Lara is opening it in a real browser. This can take a minute or two. " + (st.pages ? st.pages + " pages read so far." : "Starting the browser…") : S.phase === "building" ? "Read " + (st.pages || nshown) + " pages. Now building project cards and the search index…" : S.phase === "saving" && S.found ? "Found " + S.found.projects + " projects, " + S.found.passages + " passages and " + S.found.images + " photos. Saving…" : st.status === "running" ? "Reading pages: " + (st.pages || nshown) + " so far" : "Done.";
-        if (st.status !== "running") { if (st.status === "failed") { msg.textContent = "Could not learn this website"; msg.className = "err"; lp.textContent = st.error; lp.className = "err"; } else { msg.className = "okc"; lh.textContent = "Lara has learned your website"; var ST = st.stats || {}; if (ST.pages && (ST.thinPages >= Math.max(3, ST.pages * 0.25) || (!ST.projects && ST.passages < 30))) { var wn = el("p", "err", "Lara could read only part of this website: " + (ST.thinPages || 0) + " of " + ST.pages + " pages are built with JavaScript, so their text is not in the page itself. Lara learned what she could. Full support for these sites is being added."); lc.appendChild(wn); } lp.textContent = "Done: " + (st.stats ? st.stats.pages + " pages, " + st.stats.projects + " projects, " + st.stats.passages + " passages, " + st.stats.images + " photos." : ""); } break; } }
+        lp.textContent = S.phase === "rendering" ? "This website builds its pages with JavaScript, so Mira is opening it in a real browser. This can take a minute or two. " + (st.pages ? st.pages + " pages read so far." : "Starting the browser…") : S.phase === "building" ? "Read " + (st.pages || nshown) + " pages. Now building project cards and the search index…" : S.phase === "saving" && S.found ? "Found " + S.found.projects + " projects, " + S.found.passages + " passages and " + S.found.images + " photos. Saving…" : st.status === "running" ? "Reading pages: " + (st.pages || nshown) + " so far" : "Done.";
+        if (st.status !== "running") { if (st.status === "failed") { msg.textContent = "Could not learn this website"; msg.className = "err"; lp.textContent = st.error; lp.className = "err"; } else { msg.className = "okc"; lh.textContent = "Mira has learned your website"; var ST = st.stats || {}; if (ST.pages && (ST.thinPages >= Math.max(3, ST.pages * 0.25) || (!ST.projects && ST.passages < 30))) { var wn = el("p", "err", "Mira could read only part of this website: " + (ST.thinPages || 0) + " of " + ST.pages + " pages are built with JavaScript, so their text is not in the page itself. Mira learned what she could. Full support for these sites is being added."); lc.appendChild(wn); } lp.textContent = "Done: " + (st.stats ? st.stats.pages + " pages, " + st.stats.projects + " projects, " + st.stats.passages + " passages, " + st.stats.images + " photos." : ""); } break; } }
       go.disabled = false; if (msg.className === "okc") setTimeout(function () { render(); }, 4500);
     };
     function hostOf(x) { try { return new URL(x).host; } catch (e) { return x; } }
-    row.append(u, go, msg); c.appendChild(row); c.appendChild(el("p", "note", (t.state === "trialing" ? "Trial accounts scan up to 40 pages. " : "Your plan scans up to 200 pages. ") + "Lara only reads pages your robots.txt allows, on your own domain."));
+    row.append(u, go, msg); c.appendChild(row); c.appendChild(el("p", "note", (t.state === "trialing" ? "Trial accounts scan up to 40 pages. " : "Your plan scans up to 200 pages. ") + "Mira only reads pages your robots.txt allows, on your own domain."));
     if (t.knowledge) c.appendChild(kpis([["Pages", t.knowledge.stats.pages], ["Projects", t.knowledge.stats.projects], ["Passages", t.knowledge.stats.passages], ["Photos", t.knowledge.stats.images], ["Brochures", t.knowledge.stats.brochures]]));
     view.appendChild(c); var k = await api("/knowledge"); if (!k.tree) return;
-    var tc = el("div", "card"); tc.appendChild(el("h3", "", "Site tree (titles only: what Lara scans first)")); var ul = el("ul", "tree");
+    var tc = el("div", "card"); tc.appendChild(el("h3", "", "Site tree (titles only: what Mira scans first)")); var ul = el("ul", "tree");
     k.tree.filter(function (p) { return p.lang === "en" || k.site.langs.length === 1; }).forEach(function (p) { var li = el("li"); li.append(el("b", "", p.title || p.url), el("span", "", "  [" + p.kind + (p.project ? " · " + p.project : "") + "]")); var u2 = el("ul", "tree"); p.headings.slice(0, 10).forEach(function (h) { u2.appendChild(el("li", "", "H" + h.level + " " + h.text)); }); li.appendChild(u2); ul.appendChild(li); });
     tc.appendChild(ul); view.appendChild(tc);
   }
   async function security() {
-    head("Security", "Who used Lara on your website, and who was stopped. An address that sends too many requests is blocked automatically. You can also block or unblock any address."); var d = await api("/security");
+    head("Security", "Who used Mira on your website, and who was stopped. An address that sends too many requests is blocked automatically. You can also block or unblock any address."); var d = await api("/security");
     var autos = d.events.filter(function (e) { return e.kind === "auto_block" && Date.parse(e.at) > Date.now() - 86400e3; }).length;
     view.appendChild(kpis([["Events, last 24h", d.events24h], ["Addresses blocked now", d.blocked.length], ["Automatic blocks, 24h", autos]]));
-    var how = el("div", "card"); how.appendChild(el("h3", "", "How Lara protects your website and your Gemini key")); var ul = el("ul", "tree");
-    ["Only the websites you list in the Widget tab can use Lara.", "Each visitor address is limited: no more than 15 requests every 10 seconds, 40 messages per 10 minutes and 400 per day. Voice calls: 10 starts per 10 minutes and 15 per day.", "Eight limit violations in 10 minutes block the address: 1 hour the first time, 24 hours if it repeats.", "Your daily message cap and daily voice minutes (Widget and Voice tabs) stop any bill running away.", "The Gemini key lives only on the server. Visitors get a one-use voice pass that expires in minutes."].forEach(function (t) { ul.appendChild(el("li", "", t)); });
+    var how = el("div", "card"); how.appendChild(el("h3", "", "How Mira protects your website and your Gemini key")); var ul = el("ul", "tree");
+    ["Only the websites you list in the Widget tab can use Mira.", "Each visitor address is limited: no more than 15 requests every 10 seconds, 40 messages per 10 minutes and 400 per day. Voice calls: 10 starts per 10 minutes and 15 per day.", "Eight limit violations in 10 minutes block the address: 1 hour the first time, 24 hours if it repeats.", "Your daily message cap and daily voice minutes (Widget and Voice tabs) stop any bill running away.", "The Gemini key lives only on the server. Visitors get a one-use voice pass that expires in minutes."].forEach(function (t) { ul.appendChild(el("li", "", t)); });
     how.appendChild(ul); view.appendChild(how);
     var tn = await api("/tenant"), sv = Object.assign({ chatPer10: 40, chatPerDay: 400, voicePerDay: 15, pow: true, emailAlerts: true }, (tn.keys.settings && tn.keys.settings.security) || {});
     var cs = el("div", "card"); cs.appendChild(el("h3", "", "Your limits")); var g2 = el("div", "split"), l2 = el("div"), r2 = el("div");
@@ -238,7 +238,7 @@ if (window.top !== window.self) {
     view.appendChild(ce);
   }
   async function missed(page, size) {
-    page = page || 1; size = size || 25; view.textContent = ""; head("Missed questions", "Questions your website could not answer. Add the answer to your website and Lara will find it next time."); var r = await api("/missed?page=" + page + "&size=" + size), c = el("div", "card");
+    page = page || 1; size = size || 25; view.textContent = ""; head("Missed questions", "Questions your website could not answer. Add the answer to your website and Mira will find it next time."); var r = await api("/missed?page=" + page + "&size=" + size), c = el("div", "card");
     c.appendChild(table(["When", "Question", "Lang", "Project"], r.rows.map(function (m) { return { cells: [fmt(m.at), m.q, m.lang, m.project || ""] }; }))); if (!r.rows.length) c.appendChild(el("p", "note", "Nothing missed so far.")); pager(c, r, function (p, s) { missed(p, s || size); }); view.appendChild(c);
   }
   async function team() {
@@ -263,15 +263,15 @@ if (window.top !== window.self) {
     rm.onclick = async function () { if (!confirm("Remove the saved key? Premium voice will stop until you add a key again.")) return; await api("/secret", { method: "POST", body: { name: "gemini_key", value: "" } }); msg.className = "note"; msg.textContent = "Key removed."; refresh(await api("/secrets")); };
     row.append(save, test, rm); c.append(status, inp, row, msg); view.appendChild(c);
     var vo = (t.keys.settings && t.keys.settings.voice) || {}, vm = el("div", "card"); vm.appendChild(el("h3", "", "Voice settings")); var mode = el("select"); [["auto", "Premium (Gemini Live) when a key is saved, otherwise browser voice"], ["browser", "Always browser voice (free, lower quality)"]].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; if ((vo.mode || "auto") === o[0]) x.selected = true; mode.appendChild(x); });
-    var model = el("select"); [["", "Recommended (fastest, kept up to date by Lara Estate)"], ["gemini-2.5-flash-native-audio-preview-12-2025", "Older model (slower, needs more care)"]].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; if ((vo.model || "") === o[0]) x.selected = true; model.appendChild(x); }); var vc = el("select"); ["Aoede", "Kore", "Leda", "Zephyr", "Puck", "Charon", "Fenrir", "Orus"].forEach(function (n) { var x = el("option", "", n); x.value = n; if ((vo.voice || "Aoede") === n) x.selected = true; vc.appendChild(x); });
+    var model = el("select"); [["", "Recommended (fastest, kept up to date by Mira Estate)"], ["gemini-2.5-flash-native-audio-preview-12-2025", "Older model (slower, needs more care)"]].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; if ((vo.model || "") === o[0]) x.selected = true; model.appendChild(x); }); var vc = el("select"); ["Aoede", "Kore", "Leda", "Zephyr", "Puck", "Charon", "Fenrir", "Orus"].forEach(function (n) { var x = el("option", "", n); x.value = n; if ((vo.voice || "Aoede") === n) x.selected = true; vc.appendChild(x); });
     var cap = el("input"); cap.type = "number"; cap.min = 1; cap.value = Math.round(t.keys.voice_seconds_cap / 60); var s3 = el("button", "btn f", "Save voice settings"), m3 = el("span", "note"); m3.style.marginInlineStart = "12px"; [mode, model, vc, cap, s3].forEach(function (x) { x.disabled = !isOwner() || !canWrite(); });
     s3.onclick = async function () { var r = await api("/tenant/update", { method: "POST", body: { voice: { mode: mode.value, model: model.value, voice: vc.value }, voiceSecondsCap: Math.max(1, +cap.value || 30) * 60 } }); m3.textContent = r.ok ? "Saved." : "Could not save."; m3.className = r.ok ? "okc" : "err"; };
-    vm.append(field("Mode", mode), field("Live model", model), field("Lara's voice", vc), field("Daily voice minutes allowed (calls stop when reached)", cap), s3, m3, el("p", "note", "Used today: " + mins(t.usage.voice_seconds) + " min. These minutes are measured by Lara Estate; the real charge is on your Google account, so check usage there.")); view.appendChild(vm);
+    vm.append(field("Mode", mode), field("Live model", model), field("Mira's voice", vc), field("Daily voice minutes allowed (calls stop when reached)", cap), s3, m3, el("p", "note", "Used today: " + mins(t.usage.voice_seconds) + " min. These minutes are measured by Mira Estate; the real charge is on your Google account, so check usage there.")); view.appendChild(vm);
   }
   async function widget() {
-    head("Widget", "Install Lara on your website with one line, and choose where she may appear."); var t = await api("/tenant"), c = el("div", "card"); c.appendChild(el("h3", "", "Install")); c.appendChild(el("p", "note", "Paste this line before the closing body tag on every page of your website:"));
+    head("Widget", "Install Mira on your website with one line, and choose where she may appear."); var t = await api("/tenant"), c = el("div", "card"); c.appendChild(el("h3", "", "Install")); c.appendChild(el("p", "note", "Paste this line before the closing body tag on every page of your website:"));
     c.appendChild(el("pre", "", "<scr" + 'ipt src="' + L.widget + '" data-key="' + t.keys.public_key + '" data-api="' + L.pubApi + '" async></scr' + "ipt>")); view.appendChild(c);
-    var pv = el("div", "card"); pv.appendChild(el("h3", "", "Live preview: your website with Lara on it")); var pnote = el("p", "note", "Checking your website…"); pv.appendChild(pnote); view.insertBefore(pv, c);
+    var pv = el("div", "card"); pv.appendChild(el("h3", "", "Live preview: your website with Mira on it")); var pnote = el("p", "note", "Checking your website…"); pv.appendChild(pnote); view.insertBefore(pv, c);
     api("/preview/check").then(function (pc) {
       if (pc.error) { pnote.className = "err"; pnote.textContent = "Could not prepare the preview."; return; }
       var tools = el("div", "bar"), bD = el("button", "btn f", "Desktop"), bM = el("button", "btn", "Phone"), bR = el("button", "btn", "Restart preview"), bV = el("button", "btn", pc.embeddable ? "Page looks wrong? Simplified view" : "Try the real website"), bO = el("a", "btn", "Open my website"); bO.href = pc.url || "#"; bO.target = "_blank"; bO.rel = "noopener"; if (!pc.url) bO.style.display = "none";
@@ -283,18 +283,18 @@ if (window.top !== window.self) {
       bR.onclick = function () { fr.src = "about:blank"; setTimeout(load, 80); };
       bD.onclick = function () { fr.style.width = "100%"; bD.className = "btn f"; bM.className = "btn"; }; bM.onclick = function () { fr.style.width = "390px"; bM.className = "btn f"; bD.className = "btn"; };
       stage.appendChild(fr); pnote.className = "note";
-      pnote.textContent = pc.reason === "no_site" ? "Add your website in the Knowledge tab to see the preview." : pc.embeddable ? "This is your real website. Click Lara at the bottom corner and try her, by voice or chat. Calls here count in your usage like any other." : pc.reason === "blocked_by_site" ? "Your website does not allow being shown inside another page, so this is a simplified view. Lara works the same on the real site." : "Could not open your website for the preview (" + pc.reason + "), so this is a simplified view.";
+      pnote.textContent = pc.reason === "no_site" ? "Add your website in the Knowledge tab to see the preview." : pc.embeddable ? "This is your real website. Click Mira at the bottom corner and try her, by voice or chat. Calls here count in your usage like any other." : pc.reason === "blocked_by_site" ? "Your website does not allow being shown inside another page, so this is a simplified view. Mira works the same on the real site." : "Could not open your website for the preview (" + pc.reason + "), so this is a simplified view.";
       pv.append(tools, stage); load();
     }).catch(function () { });
     var s = el("div", "card"); s.appendChild(el("h3", "", "Settings")); var f = el("div", "split"), l = el("div"), r = el("div"); var acc = el("input"); acc.value = (t.keys.theme && t.keys.theme.accent) || "#c9a96a"; var cap = el("input"); cap.type = "number"; cap.value = t.keys.daily_message_cap;
     var org = el("textarea"); org.rows = 4; org.value = (t.keys.allowed_origins || []).join("\n"); var nm = el("input"); nm.value = t.name; [acc, cap, org, nm].forEach(function (x) { x.disabled = !isOwner() || !canWrite(); });
-    l.append(field("Company name (shown in the chat header)", nm), field("Accent color", acc)); r.append(field("Daily message cap (protects you from bots)", cap), field("Websites where Lara may appear (one per line, e.g. https://www.your-company.com). Lara only answers on these. To test with an HTML file opened from your computer, add the word null on its own line (remove it before launch). On localhost add e.g. http://localhost:8000.", org)); f.append(l, r); s.appendChild(f);
+    l.append(field("Company name (shown in the chat header)", nm), field("Accent color", acc)); r.append(field("Daily message cap (protects you from bots)", cap), field("Websites where Mira may appear (one per line, e.g. https://www.your-company.com). Mira only answers on these. To test with an HTML file opened from your computer, add the word null on its own line (remove it before launch). On localhost add e.g. http://localhost:8000.", org)); f.append(l, r); s.appendChild(f);
     var save = el("button", "btn f", "Save"), msg = el("span", "note"); msg.style.marginInlineStart = "12px"; save.disabled = !isOwner() || !canWrite();
     save.onclick = async function () { var res = await api("/tenant/update", { method: "POST", body: { name: nm.value, theme: { accent: acc.value }, dailyCap: +cap.value, allowedOrigins: org.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean) } }); msg.textContent = res.ok ? "Saved." : "Could not save (" + (res.error || "error") + ")."; msg.className = res.ok ? "okc" : "err"; };
     s.append(save, msg); view.appendChild(s);
   }
   async function usage() {
-    head("Usage", "What your website used. Voice minutes are measured by Lara Estate; the real charge for voice is on your own Google account."); var s = await api("/stats"), t = await api("/tenant");
+    head("Usage", "What your website used. Voice minutes are measured by Mira Estate; the real charge for voice is on your own Google account."); var s = await api("/stats"), t = await api("/tenant");
     view.appendChild(kpis([["Messages today", t.usage.messages], ["Voice minutes today", mins(t.usage.voice_seconds)], ["Pages learned today", t.usage.crawl_pages]]));
     var c = el("div", "card"); c.appendChild(el("h3", "", "Last 30 days")); c.appendChild(s.usage.length ? table(["Day", "Messages", "Voice minutes", "Pages learned"], s.usage.map(function (u) { return { cells: [u.day, u.messages, mins(u.voice_seconds), u.crawl_pages] }; })) : el("p", "note", "No usage yet.")); view.appendChild(c);
   }
@@ -328,15 +328,15 @@ if (window.top !== window.self) {
   // ---------- setup guide (first visit: learn -> review -> voice key -> widget). State per user+workspace in this browser. ----------
   var Guide = (function () {
     var STEPS = [
-      { id: "welcome", tab: "overview", center: true, k: "Welcome", title: "Let's put Lara to work on your website", body: "Four short steps, about five minutes. I'll take you to each screen and show you exactly where to click. You can skip this guide at any time and open it again from the Setup guide button at the top." },
-      { id: "learn", tab: "knowledge", k: "Step 1 of 4", title: "Let Lara learn your website", body: "Type your website address and press “Save & learn my website”. Lara reads your pages and builds your projects, photos and brochures. Wait until you see “Lara has learned your website”, then press Next.", target: 'input[placeholder="https://www.your-company.com"]', done: function (s) { return s.learned; }, okText: "Done: Lara has learned your website.", todo: "Not done yet: add your address and press the gold button." },
-      { id: "review", tab: "projects", k: "Step 2 of 4", title: "Check what Lara learned", body: "These are the project cards Lara built from your site: names, locations, features, unit types and photos. If something is missing here, it is missing on your website too, and Lara will not invent it. The full page tree is in Knowledge.", target: ".pc", done: function (s) { return s.projects > 0; }, okText: "Lara found your projects.", todo: "No project cards yet. Finish step 1 first, or learn your website again." },
-      { id: "voice", tab: "voice", k: "Step 3 of 4 · optional", title: "Add your Google AI Studio key", body: "For live voice calls, open Google AI Studio, create an API key, paste it here, then press “Save key” and “Test key”. Google bills you directly, so you control the cost. No key? Lara still chats, and you can add it later.", target: 'input[type="password"]', done: function (s) { return s.key; }, okText: "Your key is saved.", todo: "No key yet. You can skip this step and come back later.", optional: true },
-      { id: "widget", tab: "widget", k: "Step 4 of 4", title: "Put Lara on your website", body: "Try Lara in the live preview. Then, under Settings, list the websites where Lara may appear (for example https://www.your-company.com) and press Save. Finally copy the install line into your website before </body>, or send it to whoever manages your site.", target: "textarea", done: function (s) { return s.origins; }, okText: "Your website is allowed. Paste the install line and Lara goes live.", todo: "Add your website under “Websites where Lara may appear” and press Save." },
-      { id: "done", tab: "overview", center: true, k: "All set", title: "Lara is ready ✨", body: "New chats, calls and leads will appear in Overview, Interactions and Leads. You can open this guide again at any time from the Setup guide button at the top." }
+      { id: "welcome", tab: "overview", center: true, k: "Welcome", title: "Let's put Mira to work on your website", body: "Four short steps, about five minutes. I'll take you to each screen and show you exactly where to click. You can skip this guide at any time and open it again from the Setup guide button at the top." },
+      { id: "learn", tab: "knowledge", k: "Step 1 of 4", title: "Let Mira learn your website", body: "Type your website address and press “Save & learn my website”. Mira reads your pages and builds your projects, photos and brochures. Wait until you see “Mira has learned your website”, then press Next.", target: 'input[placeholder="https://www.your-company.com"]', done: function (s) { return s.learned; }, okText: "Done: Mira has learned your website.", todo: "Not done yet: add your address and press the gold button." },
+      { id: "review", tab: "projects", k: "Step 2 of 4", title: "Check what Mira learned", body: "These are the project cards Mira built from your site: names, locations, features, unit types and photos. If something is missing here, it is missing on your website too, and Mira will not invent it. The full page tree is in Knowledge.", target: ".pc", done: function (s) { return s.projects > 0; }, okText: "Mira found your projects.", todo: "No project cards yet. Finish step 1 first, or learn your website again." },
+      { id: "voice", tab: "voice", k: "Step 3 of 4 · optional", title: "Add your Google AI Studio key", body: "For live voice calls, open Google AI Studio, create an API key, paste it here, then press “Save key” and “Test key”. Google bills you directly, so you control the cost. No key? Mira still chats, and you can add it later.", target: 'input[type="password"]', done: function (s) { return s.key; }, okText: "Your key is saved.", todo: "No key yet. You can skip this step and come back later.", optional: true },
+      { id: "widget", tab: "widget", k: "Step 4 of 4", title: "Put Mira on your website", body: "Try Mira in the live preview. Then, under Settings, list the websites where Mira may appear (for example https://www.your-company.com) and press Save. Finally copy the install line into your website before </body>, or send it to whoever manages your site.", target: "textarea", done: function (s) { return s.origins; }, okText: "Your website is allowed. Paste the install line and Mira goes live.", todo: "Add your website under “Websites where Mira may appear” and press Save." },
+      { id: "done", tab: "overview", center: true, k: "All set", title: "Mira is ready ✨", body: "New chats, calls and leads will appear in Overview, Interactions and Leads. You can open this guide again at any time from the Setup guide button at the top." }
     ];
     var st = { learned: false, projects: 0, key: false, origins: false }, lastStep = -1, pan = null, dim = null, spot = null, btn = null, open = false;
-    function key() { return "lara-guide:" + (S.me && S.me.user && S.me.user.id) + ":" + S.tid; }
+    function key() { return "mira-guide:" + (S.me && S.me.user && S.me.user.id) + ":" + S.tid; }
     function load() { try { return JSON.parse(localStorage.getItem(key())) || {}; } catch (e) { return {}; } }
     function save(o) { try { var c = load(); for (var k in o) c[k] = o[k]; localStorage.setItem(key(), JSON.stringify(c)); } catch (e) { } }
     var TASKS = STEPS.slice(1, 5);
@@ -396,10 +396,10 @@ if (window.top !== window.self) {
   async function boot() {
     var ses = (await sb.auth.getSession()).data.session; if (!ses) { showAuth(); return; }
     var me = await api("/me", { noTenant: true }); if (me.error) { showAuth("Could not load your account."); return; } S.me = me;
-    var invTok = sessionStorage.getItem("lara-invite");
-    if (invTok) { var ar = await api("/accept-invite", { method: "POST", noTenant: true, body: { token: invTok } }); sessionStorage.removeItem("lara-invite"); history.replaceState(null, "", location.pathname); if (!ar.error) { S.me = await api("/me", { noTenant: true }); S.tid = ar.tenant; } }
+    var invTok = sessionStorage.getItem("mira-invite");
+    if (invTok) { var ar = await api("/accept-invite", { method: "POST", noTenant: true, body: { token: invTok } }); sessionStorage.removeItem("mira-invite"); history.replaceState(null, "", location.pathname); if (!ar.error) { S.me = await api("/me", { noTenant: true }); S.tid = ar.tenant; } }
     if (!S.me.tenants.length) { showOnboarding(); return; }
-    var saved = localStorage.getItem("lara-tid"); S.tid = (S.tid && S.me.tenants.some(function (t) { return t.id === S.tid; })) ? S.tid : (S.me.tenants.some(function (t) { return t.id === saved; }) ? saved : S.me.tenants[0].id);
+    var saved = localStorage.getItem("mira-tid"); S.tid = (S.tid && S.me.tenants.some(function (t) { return t.id === S.tid; })) ? S.tid : (S.me.tenants.some(function (t) { return t.id === saved; }) ? saved : S.me.tenants[0].id);
     shell(); render(); setInterval(banner, 60000); Guide.boot();
   }
   sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") showReset(); });

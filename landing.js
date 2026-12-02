@@ -1,4 +1,4 @@
-/* Lara Estate landing page: scroll progress, reveals, parallax artifacts, drawing blueprint, sticky story, animated chat, calculator, particles. No libraries, no tracking. */
+/* Mira Estate landing page: scroll progress, reveals, parallax artifacts, drawing blueprint, sticky story, animated chat, calculator, particles. No libraries, no tracking. */
 (function () {
   "use strict";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -68,7 +68,7 @@
 
   // --- sticky story: the active step decides what the device shows
   var steps = $$(".step"), scrs = $$(".scr"), dots = $$(".stage-dots i"), tree = $("#storyTree"), photoTimer = 0;
-  var TREE = [["lara-estate.com", "home", 0], ["Projects", "6 pages", 1], ["Aurelia Hills", "villas · 6 photos", 2], ["Marina Bay", "seaside · 6 photos", 2], ["Units & prices", "unit tables", 1], ["Brochures", "4 PDF files", 1], ["Contact", "form", 1]];
+  var TREE = [["mira-estate.com", "home", 0], ["Projects", "6 pages", 1], ["Aurelia Hills", "villas · 6 photos", 2], ["Marina Bay", "seaside · 6 photos", 2], ["Units & prices", "unit tables", 1], ["Brochures", "4 PDF files", 1], ["Contact", "form", 1]];
   if (tree) TREE.forEach(function (t, i) { var d = document.createElement("div"); d.className = "tn"; d.style.marginLeft = (t[2] * 22) + "px"; d.style.animationDelay = (i * .45) + "s"; d.innerHTML = "<span>" + t[0] + " <small>" + t[1] + "</small></span>"; tree.appendChild(d); });
   function showStep(n) {
     steps.forEach(function (s, i) { s.classList.toggle("on", i === n); }); scrs.forEach(function (s, i) { s.classList.toggle("on", i === n); }); dots.forEach(function (d, i) { d.classList.toggle("on", i === n); });
@@ -204,13 +204,13 @@
       log: [["visitor", "“عايز فيلا في التجمع”"], ["language", "Egyptian Arabic"], ["find_projects", "type: villa · area: New Cairo"], ["match", "Aurelia Hills"], ["ask_site", "checking facts on your site"], ["reply", "sent · facts from your website only", 1]] },
     { k: "Agent 03 · speaks", n: "Voice", d: "Takes live voice calls on your website. The visitor picks the language first and the call stays in it. Numbers and phone digits are read back one by one before anything is saved.", tools: ["live_call", "language_lock", "read_back"],
       log: [["call", "started · consent shown"], ["language", "locked: Arabic"], ["listening", "visitor speaking…"], ["get_project", "Aurelia Hills"], ["speaking", "natural Egyptian voice"], ["recording", "saved to your dashboard", 1]] },
-    { k: "Agent 04 · shows", n: "Curator", d: "Puts the project on screen while Lara talks: big photos that flip on their own, unit tables, brochures, and a live tour that opens the right page of your site.", tools: ["show(photos)", "show(brochure)", "show(tour)"],
+    { k: "Agent 04 · shows", n: "Curator", d: "Puts the project on screen while Mira talks: big photos that flip on their own, unit tables, brochures, and a live tour that opens the right page of your site.", tools: ["show(photos)", "show(brochure)", "show(tour)"],
       log: [["show", "photos · Marina Bay"], ["stage", "photo 1/6 · lagoon at sunset"], ["slideshow", "next photo every 3 s"], ["show", "brochure · opened"], ["show", "tour · project page opened"], ["visitor", "still watching ✓", 1]] },
     { k: "Agent 05 · sells", n: "Closer", d: "Spots when a visitor is ready, asks for name and phone at the right moment, reads the number back, and saves a lead with the project and a summary of the conversation.", tools: ["capture_lead", "summarise", "notify_team"],
       log: [["intent", "wants a call back"], ["ask", "name and phone"], ["read back", "zero one zero, zero zero…"], ["capture_lead", "name · phone · project"], ["summary", "4-bed villa, New Cairo"], ["lead", "saved for your sales team ✓", 1]] },
     { k: "Agent 06 · learns from demand", n: "Analyst", d: "Turns every chat and call into insight: popular projects, busy hours, devices, languages, and the questions your website could not answer, which becomes your content to-do list.", tools: ["analytics", "missed_questions", "export_csv"],
       log: [["today", "conversations by hour"], ["top project", "Aurelia Hills"], ["languages", "Arabic and English split"], ["missed", "“instalments over 10 years?”"], ["suggest", "add this answer to your website"], ["export", "leads.csv ready", 1]] },
-    { k: "Agent 07 · protects", n: "Guardian", d: "Keeps Lara on your websites only and protects your budget: per-visitor and daily limits, a proof-of-work puzzle before voice calls, automatic blocking of abusive addresses, and email alerts.", tools: ["allow_origin", "rate_limit", "auto_block"],
+    { k: "Agent 07 · protects", n: "Guardian", d: "Keeps Mira on your websites only and protects your budget: per-visitor and daily limits, a proof-of-work puzzle before voice calls, automatic blocking of abusive addresses, and email alerts.", tools: ["allow_origin", "rate_limit", "auto_block"],
       log: [["origin", "your-company.com allowed ✓"], ["puzzle", "proof-of-work solved ✓"], ["limits", "visitor within daily limit"], ["strike", "burst from one address"], ["block", "address blocked for 1 hour"], ["alert", "owner emailed", 1]] }
   ];
   var orbit = $("#agOrbit"), net = $("#agNet"), nodes = $$(".ag-node"), logEl = $("#agLog"), prog = $("#agProg");
